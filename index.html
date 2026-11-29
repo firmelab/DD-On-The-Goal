@@ -254,15 +254,64 @@ section.camera-expanded {
   .toe-demo[data-lesson] *, .toe-demo[data-lesson] .demo-limb { animation: none; }
   [data-lesson="traffic"] .demo-signal i:last-child { background: #ff6969; }
 }
+
+[data-lesson="rolls"] .demo-ball { animation: demo-roll-across var(--demo-time) ease-in-out infinite; }
+[data-lesson="rolls"] .demo-right { animation: demo-sole-stop var(--demo-time) infinite reverse; }
+[data-lesson="rolls"] .demo-left { animation: none; }
+[data-lesson="inside"] .demo-ball { animation: demo-inside-touch var(--demo-time) ease-in-out infinite; }
+[data-lesson="inside"] .demo-limb { animation-name: demo-inside-foot; }
+@keyframes demo-roll-across {
+  0%,18% { transform: translateX(-15px); }
+  60%,82% { transform: translateX(15px) rotate(75deg); }
+  100% { transform: translateX(-15px); }
+}
+@keyframes demo-inside-touch {
+  0%,16%,100% { transform: translateX(-13px); }
+  50%,66% { transform: translateX(13px); }
+}
+@keyframes demo-inside-foot {
+  0%,20%,100% { transform: rotate(0); }
+  35%,45% { transform: rotate(var(--lean)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toe-demo[data-lesson="rolls"] *, .toe-demo[data-lesson="inside"] * { animation: none; }
+}
+
+.replay-controls { margin: 10px 0; }
+.replay-controls label { display: block; cursor: pointer; }
+#replayButton { margin-top: 8px; }
+#replayCanvas { display: block; width: auto; max-width: 100%; max-height: min(36vh, 280px); margin: 8px auto 0; background: #060409; border: 1px solid #65a781; transform: scaleX(-1); }
+.replay-controls [hidden] { display: none !important; }
+.camera-expanded .replay-controls { flex-shrink: 0; }
 </style></head><body><div class="wrap"><header><strong>⚽ DD ON THE GOAL</strong><span class="muted">FREE V2.0</span></header>
 <section id="home"><div class="panel"><div class="muted">HOME TRAINING ACADEMY</div><h1>Train anywhere.<br>Grow every day.</h1><p>Choose an exercise. Use a safe, clear space and have an adult supervise young players.</p><a class="btn" href="#traffic">Start Traffic Lights →</a></div><div class="grid"><div class="tile">⭐ <span id="points" class="stat">0</span><div class="muted">Practice points</div></div><div class="tile">🏆 <span id="sessions" class="stat">0</span><div class="muted">Completed sessions</div></div></div><h2>Choose your training</h2><div class="grid">
 <div class="tile"><h2>🚦 Traffic Lights</h2><p>Small touches, walk, stop with sole.</p><a class="btn" href="#traffic">Open exercise →</a></div>
 <div class="tile"><h2>👟 Toe Taps</h2><p>Alternate feet on the ball.</p><a class="btn" href="#taps">Open exercise →</a></div>
 <div class="tile"><h2>🔶 Cone Dribbling</h2><p>Weave around three safe markers.</p><a class="btn" href="#cones">Open exercise →</a></div>
-<div class="tile"><h2>🧠 Soccer IQ</h2><p>Learn decisions and ball control.</p><a class="btn" href="#iq">Open exercise →</a></div></div><p class="small muted">No login. Progress stays on this device. Buttons open exercise pages even if scripts are restricted; timers and audio require a browser that runs JavaScript.</p></section>
+<div class="tile"><h2>Sole Rolls</h2><p>Roll the ball across your body with the sole.</p><a class="btn" href="#rolls">Open exercise</a></div><div class="tile"><h2>Inside Touches</h2><p>Pass the ball back and forth between your feet.</p><a class="btn" href="#inside">Open exercise</a></div><div class="tile"><h2>🧠 Soccer IQ</h2><p>Learn decisions and ball control.</p><a class="btn" href="#iq">Open exercise →</a></div></div><p class="small muted">No login. Progress stays on this device. Buttons open exercise pages even if scripts are restricted; timers and audio require a browser that runs JavaScript.</p></section>
 <section id="traffic" class="screen"><a class="btn secondary" href="#home">← All exercises</a><div class="panel"><h2>🚦 Traffic Lights</h2><p>GREEN: small touches. YELLOW: walk with ball. RED: stop with sole.</p><div><span id="green" class="lamp green"></span><span id="yellow" class="lamp yellow"></span><span id="red" class="lamp red on"></span></div><div class="cue" id="trafficCue">RED — Stop with your sole</div><div class="big" id="trafficClock">01:00</div><div class="actions"><button onclick="start('traffic')">▶ Start</button><button class="secondary" onclick="pause()">Pause / Resume</button><button class="secondary" onclick="cue()">Next light</button><button onclick="finish()">Finish & Save</button></div><p id="trafficStatus" class="notice" aria-live="polite"></p></div></section>
 <section id="taps" class="screen"><a class="btn secondary" href="#home">← All exercises</a><div class="panel"><h2>👟 Toe Taps</h2><p>Alternate feet on top of a stationary ball. Keep your balance. Manually count successful touches. With the camera on, listen for an alternating-feet cue.</p><div class="big" id="tapsClock">01:00</div><div class="cue">Touches: <span id="tapCount">0</span></div><p id="tapStreak" class="notice" hidden></p><div class="actions"><button onclick="tap()">+ One touch</button><button class="secondary" onclick="start('taps')">▶ Start</button><button class="secondary" onclick="pause()">Pause / Resume</button><button onclick="finish()">Finish & Save</button></div><p id="tapsStatus" class="notice" aria-live="polite"></p></div></section>
 <section id="cones" class="screen"><a class="btn secondary" href="#home">← All exercises</a><div class="panel"><h2>🔶 Cone Dribbling</h2><p>Set three soft markers in a safe space. Weave around them using small touches. Look up when safe.</p><div class="cue">🔶 &nbsp; ⚽ &nbsp; 🔶 &nbsp; 🔶</div><div class="big" id="conesClock">01:00</div><div class="actions"><button onclick="start('cones')">▶ Start</button><button class="secondary" onclick="pause()">Pause / Resume</button><button onclick="finish()">Finish & Save</button></div><p id="conesStatus" class="notice" aria-live="polite"></p></div></section>
+<section id="rolls" class="screen">
+  <a class="btn secondary" href="#home">← All exercises</a>
+  <div class="panel">
+    <h2>Sole Rolls</h2>
+    <p>Use the sole of one foot to roll the ball gently across your body. Reset under control and try the other foot.</p>
+    <div class="big" id="rollsClock">01:00</div>
+    <div class="actions"><button onclick="start('rolls')">▶ Start</button><button class="secondary" onclick="pause()">Pause / Resume</button><button onclick="finish()">Finish &amp; Save</button></div>
+    <p id="rollsStatus" class="notice" aria-live="polite"></p>
+  </div>
+</section>
+<section id="inside" class="screen">
+  <a class="btn secondary" href="#home">← All exercises</a>
+  <div class="panel">
+    <h2>Inside Touches</h2>
+    <p>Use the inside of each foot to pass the ball back and forth between your feet. Start slowly and keep the ball within reach.</p>
+    <div class="big" id="insideClock">01:00</div>
+    <div class="actions"><button onclick="start('inside')">▶ Start</button><button class="secondary" onclick="pause()">Pause / Resume</button><button onclick="finish()">Finish &amp; Save</button></div>
+    <p id="insideStatus" class="notice" aria-live="polite"></p>
+  </div>
+</section>
 <section id="iq" class="screen"><a class="btn secondary" href="#home">← All exercises</a><div class="panel"><h2>🧠 Soccer IQ</h2><p>Tap the correct answer. Each correct answer earns points. With the practice camera on, you’ll also hear why each answer is correct.</p><div id="quiz"><div class="question"><strong>On RED, what do you do?</strong><button onclick="answer(this,true)">Stop ball with your sole</button><button onclick="answer(this,false)">Kick ball away</button></div><div class="question"><strong>For close dribbling, use:</strong><button onclick="answer(this,true)">Small touches</button><button onclick="answer(this,false)">Huge kicks</button></div><div class="question"><strong>When the space is unsafe:</strong><button onclick="answer(this,true)">Stop and clear it</button><button onclick="answer(this,false)">Run faster</button></div><div class="question"><strong>When dribbling, you should:</strong><button onclick="answer(this,true)">Look up when safe</button><button onclick="answer(this,false)">Keep eyes closed</button></div></div><p id="iqStatus" class="notice" aria-live="polite">Answer the four questions.</p><button onclick="finishQuiz()">Finish quiz & Save</button></div></section>
 <section class="panel" aria-labelledby="cameraHeading">
   <h2 id="cameraHeading">📷 Optional practice camera</h2>
@@ -317,6 +366,11 @@ section.camera-expanded {
   </div>
   <p class="notice" id="cameraDrillStatus" role="status"></p>
 </div>
+<div class="replay-controls" id="replayControls" hidden>
+  <label><input type="checkbox" id="replayOptIn"> Enable skeleton replay for this camera session</label>
+  <button type="button" class="secondary" id="replayButton" hidden>Replay best streak at half speed</button>
+  <canvas id="replayCanvas" aria-label="Half-speed replay of your Toe Taps skeleton" hidden></canvas>
+</div>
   <p id="coachingCue" class="notice" role="status" hidden>Try alternating feet.</p><p id="framingStatus" class="notice" role="status" hidden></p><p id="cameraStatus" class="notice" role="status">Camera off.</p>
   <p class="small muted">Your browser downloads the tracking software and model when you enable the camera and grant access. Camera frames and pose landmarks stay in memory on this device. The app does not record or upload them, and it never requests microphone access.</p>
 </section><footer class="small muted">DD On The Goal V2.0 · Local training prototype · Adult supervision recommended</footer></div>
@@ -356,6 +410,16 @@ section.camera-expanded {
       steps: ['Start with the ball close to your feet.', 'Take short touches to weave around the markers.',
         'Use small steps as you change direction.']
     },
+    rolls: {
+      title: 'Sole Rolls',
+      steps: ['Place the sole of your foot lightly on top of the ball.', 'Roll it across your body.',
+        'Reset under control and try with your other foot.']
+    },
+    inside: {
+      title: 'Inside Touches',
+      steps: ['Keep the ball between your feet.', 'Nudge it across with the inside of one foot.',
+        'Receive it with the other foot and gently send it back.']
+    },
     iq: {
       title: 'Soccer IQ',
       action: 'Go to quiz',
@@ -369,6 +433,23 @@ section.camera-expanded {
   const streakDisplay = document.getElementById('tapStreak');
   let current = null;
   let practice = null;
+  const replayOptIn = document.getElementById('replayOptIn');
+  const replayControls = document.getElementById('replayControls');
+  const replayButton = document.getElementById('replayButton');
+  const replayCanvas = document.getElementById('replayCanvas');
+  const replayContext = replayCanvas.getContext('2d');
+  let replayFrame, replayClip;
+  const recentPoses = [];
+
+  function clearReplay() {
+    if (replayFrame !== undefined) cancelAnimationFrame(replayFrame);
+    replayFrame = undefined;
+    recentPoses.length = 0;
+    replayClip = null;
+    if (practice) practice.replay = null;
+    replayButton.hidden = replayCanvas.hidden = true;
+    replayCanvas.width = replayCanvas.height = 1;
+  }
 
   function setExpanded(expanded) {
     window.syncCameraDrill();
@@ -407,6 +488,9 @@ section.camera-expanded {
   }
 
   function stop(message = 'Camera off.') {
+    clearReplay();
+    replayOptIn.checked = false;
+    replayControls.hidden = true;
     const session = current;
     current = null;
     if (session) {
@@ -432,7 +516,11 @@ section.camera-expanded {
   function draw(points, connections) {
     if (canvas.width !== video.videoWidth) canvas.width = video.videoWidth;
     if (canvas.height !== video.videoHeight) canvas.height = video.videoHeight;
-    const { width, height } = canvas;
+    return drawPose(points, connections, canvas, context);
+  }
+
+  function drawPose(points, connections, target, context) {
+    const { width, height } = target;
     context.clearRect(0, 0, width, height);
     const visible = point => point && point.visibility >= 0.55 &&
       point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1;
@@ -587,6 +675,7 @@ section.camera-expanded {
         if (now - recoveredFeetSince < 400) return;
         clearTrackingNotice();
       }
+      if (drill.exercise === 'rolls' || drill.exercise === 'inside') return;
       if (now - lastClear > 500) {
         if (practice) practice.streak = 0;
         previousFoot = null;
@@ -656,7 +745,15 @@ section.camera-expanded {
       armed = false;
       if (practice) {
         practice.streak = previousFoot && foot !== previousFoot ? practice.streak + 1 : 1;
-        practice.best = Math.max(practice.best, practice.streak);
+        if (practice.streak > practice.best) {
+          practice.best = practice.streak;
+          if (practice.best >= 4 && replayOptIn.checked && recentPoses.length >= 2) {
+            practice.replay = {
+              frames: recentPoses.slice(), connections,
+              width: video.videoWidth, height: video.videoHeight
+            };
+          }
+        }
         showStreak();
       }
       if (practice && previousFoot) {
@@ -687,6 +784,14 @@ section.camera-expanded {
           pixels.drawImage(video, 0, 0, input.width, input.height);
           const result = session.detector.detectForVideo(input, now);
           const points = result.landmarks?.[0];
+          const drill = window.practiceCoaching();
+          if (replayOptIn.checked && drill.exercise === 'taps' && drill.round !== null &&
+              [27, 28].every(index => points?.[index]?.visibility >= 0.7)) {
+            recentPoses.push({ time: now, points: points.map(({ x, y, visibility }) => ({ x, y, visibility })) });
+            while (now - recentPoses[0].time > 3000) recentPoses.shift();
+          } else {
+            recentPoses.length = 0;
+          }
           canvas.hidden = !draw(smooth(points, now), connections);
           checkFraming(points, now);
           coach(points, now);
@@ -763,6 +868,7 @@ section.camera-expanded {
       expand.disabled = false;
       if (location.hash === '#taps') {
         showStreak();
+        replayControls.hidden = !replayContext;
       }
       showLessonGuide(true);
       stage = 'tracking';
@@ -822,6 +928,27 @@ section.camera-expanded {
     window.start(guideLesson);
   });
   window.cameraOff = () => stop();
+  replayOptIn.addEventListener('change', () => {
+    if (!replayOptIn.checked) clearReplay();
+  });
+  replayButton.addEventListener('click', () => {
+    if (!replayClip || !replayContext) return;
+    if (replayFrame !== undefined) cancelAnimationFrame(replayFrame);
+    const { frames, connections, width, height } = replayClip;
+    replayCanvas.width = width;
+    replayCanvas.height = height;
+    replayCanvas.hidden = false;
+    let startTime;
+    let index = 0;
+    function play(now) {
+      startTime ??= now;
+      const time = frames[0].time + (now - startTime) / 2;
+      while (index + 1 < frames.length && frames[index + 1].time <= time) index++;
+      drawPose(frames[index].points, connections, replayCanvas, replayContext);
+      replayFrame = index + 1 < frames.length ? requestAnimationFrame(play) : undefined;
+    }
+    replayFrame = requestAnimationFrame(play);
+  });
   window.practiceCameraActive = () => Boolean(current?.stream && video.readyState >= 2);
   function showStreak() {
     streakDisplay.hidden = !current?.stream;
@@ -829,6 +956,7 @@ section.camera-expanded {
     window.syncCameraDrill();
   }
   window.beginPracticeRecap = exercise => {
+    clearReplay();
     practice = { samples: 0, pairs: 0, alternated: 0, cues: 0, streak: 0, best: 0 };
     if (exercise === 'taps') showStreak();
   };
@@ -837,6 +965,8 @@ section.camera-expanded {
     practice = null;
     if (!summary) return '';
     if (exercise === 'taps') {
+      replayClip = summary.replay;
+      replayButton.hidden = !replayClip;
       if (summary.best >= 2) {
         return 'Best streak: ' + summary.best + ' alternating lifts. ' +
           (summary.best >= 5 ? 'Goal reached. Try to match it next round.' : 'Next round, aim for five.');
@@ -879,7 +1009,7 @@ function syncCameraDrill(){
   if(!active)return;
   by('cameraDrillClock').textContent=by(active+'Clock').textContent;
   by('cameraDrillStatus').textContent=by(active+'Status').textContent;
-  by('cameraDrillDetail').textContent=active==='traffic'?by('trafficCue').textContent:active==='taps'?'Touches: '+touches:'Cone Dribbling';
+  by('cameraDrillDetail').textContent=active==='traffic'?by('trafficCue').textContent:active==='taps'?'Touches: '+touches:({cones:'Cone Dribbling',rolls:'Sole Rolls',inside:'Inside Touches'}[active]||'');
   by('cameraNextLight').hidden=active!=='traffic';
   by('cameraAddTouch').hidden=active!=='taps';
   by('cameraStreak').hidden=active!=='taps'||by('tapStreak').hidden;
@@ -888,7 +1018,7 @@ function syncCameraDrill(){
 window.syncCameraDrill=syncCameraDrill;
 window.startCameraDrill=function(){if(active)window.start(active)};
 function status(s){if(active)by(active+'Status').textContent=s;syncCameraDrill()}
-function change(){resetTimer();active=null;window.cameraOff();var id=location.hash.slice(1);if(['traffic','taps','cones'].includes(id)){active=id;clock();status('Ready to train.');if(id==='traffic'){light=2;setLight()}}}function setLight(){coachReset();['green','yellow','red'].forEach(function(k,i){by(k).classList.toggle('on',i===light)});by('trafficCue').textContent=cues[light][1];syncCameraDrill()}window.start=function(id){if(active!==id){active=id;resetTimer()}
+function change(){resetTimer();active=null;window.cameraOff();var id=location.hash.slice(1);if(['traffic','taps','cones','rolls','inside'].includes(id)){active=id;clock();status('Ready to train.');if(id==='traffic'){light=2;setLight()}}}function setLight(){coachReset();['green','yellow','red'].forEach(function(k,i){by(k).classList.toggle('on',i===light)});by('trafficCue').textContent=cues[light][1];syncCameraDrill()}window.start=function(id){if(active!==id){active=id;resetTimer()}
   if((started&&!paused)||countdown!==null)return;
   if(!started&&window.practiceCameraActive()){by("moveGuide").open=false;
     by("framingStatus").hidden=true;status('Get in position. Starting in 5 seconds.');
@@ -900,7 +1030,7 @@ function change(){resetTimer();active=null;window.cameraOff();var id=location.ha
 };function beginDrill(id){
   if(!started)window.beginPracticeRecap(id);
   started=true;
-paused=false;status('Training in progress');if(id==='traffic'){light=0;setLight();say('Green light. Take small touches.')}else say(id==='taps'?'Start toe taps. Alternate your feet.':'Start dribbling around the markers.');clearInterval(ticker);ticker=setInterval(function(){if(paused)return;seconds=Math.max(0,seconds-1);clock();if(active==='traffic'&&seconds>0&&seconds%8===0)window.cue();if(seconds===0)window.finish()},1000)}window.pause=function(){if(countdown!==null){resetTimer();status('Countdown canceled. Press Start when ready.');say('Countdown canceled.');return}if(!started){status('Press Start first.');return}paused=!paused;coachReset();status(paused?'Paused':'Training in progress');say(paused?'Paused':'Keep going')};window.cue=function(){if(active!=='traffic')return;light=(light+1)%3;setLight();say(['Green light. Take small touches.','Yellow light. Walk with the ball.','Red light. Stop the ball with your sole.'][light])};window.tap=function(){touches++;by('tapCount').textContent=touches;syncCameraDrill()};window.finish=function(){if(countdown!==null){resetTimer();status('Countdown canceled. Press Start when ready.');say('Countdown canceled.');return}if(!active||!started){status('Press Start first.');return}var id=active;var recap=window.finishPracticeRecap(id);resetTimer();var earned=20+(id==='taps'?Math.min(touches,40):0);progress.points+=earned;progress.sessions++;save();status('Saved! +'+earned+' practice points.'+(recap?' '+recap:''));say(recap||'Great work. Session complete.')};window.answer=function(button,isCorrect){var group=button.parentElement;if(group.dataset.done)return;group.dataset.done='yes';answered++;if(isCorrect)correct++;button.style.background=isCorrect?'#7fe3a0':'#ef9b91';Array.from(group.querySelectorAll('button')).forEach(function(b){b.disabled=true});
+paused=false;status('Training in progress');if(id==='traffic'){light=0;setLight();say('Green light. Take small touches.')}else say({taps:'Start toe taps. Alternate your feet.',cones:'Start dribbling around the markers.',rolls:'Start sole rolls. Roll gently across your body.',inside:'Start inside touches. Keep the ball between your feet.'}[id]);clearInterval(ticker);ticker=setInterval(function(){if(paused)return;seconds=Math.max(0,seconds-1);clock();if(active==='traffic'&&seconds>0&&seconds%8===0)window.cue();if(seconds===0)window.finish()},1000)}window.pause=function(){if(countdown!==null){resetTimer();status('Countdown canceled. Press Start when ready.');say('Countdown canceled.');return}if(!started){status('Press Start first.');return}paused=!paused;coachReset();status(paused?'Paused':'Training in progress');say(paused?'Paused':'Keep going')};window.cue=function(){if(active!=='traffic')return;light=(light+1)%3;setLight();say(['Green light. Take small touches.','Yellow light. Walk with the ball.','Red light. Stop the ball with your sole.'][light])};window.tap=function(){touches++;by('tapCount').textContent=touches;syncCameraDrill()};window.finish=function(){if(countdown!==null){resetTimer();status('Countdown canceled. Press Start when ready.');say('Countdown canceled.');return}if(!active||!started){status('Press Start first.');return}var id=active;var recap=window.finishPracticeRecap(id);resetTimer();var earned=20+(id==='taps'?Math.min(touches,40):0);progress.points+=earned;progress.sessions++;save();status('Saved! +'+earned+' practice points.'+(recap?' '+recap:''));say(recap||'Great work. Session complete.')};window.answer=function(button,isCorrect){var group=button.parentElement;if(group.dataset.done)return;group.dataset.done='yes';answered++;if(isCorrect)correct++;button.style.background=isCorrect?'#7fe3a0':'#ef9b91';Array.from(group.querySelectorAll('button')).forEach(function(b){b.disabled=true});
   var explanations = [
     'On red, stop the ball with the sole of your foot.',
     'Small touches keep the ball close so you can change direction.',
