@@ -280,7 +280,7 @@ section.camera-expanded {
 .replay-controls { margin: 10px 0; }
 .replay-controls label { display: block; cursor: pointer; }
 #replayButton { margin-top: 8px; }
-#replayCanvas { display: block; width: auto; max-width: 100%; max-height: min(36vh, 280px); margin: 8px auto 0; background: #060409; border: 1px solid #65a781; transform: scaleX(-1); }
+#replayCanvas { display: block; width: auto; max-width: 100%; max-height: min(62vh, 500px); margin: 8px auto 0; background: #060409; border: 1px solid #65a781; transform: scaleX(-1); }
 .replay-controls [hidden] { display: none !important; }
 .camera-expanded .replay-controls { flex-shrink: 0; }
 #replayReview input[type="range"] { display: block; width: 100%; margin: 8px 0; }
@@ -411,6 +411,8 @@ section.camera-expanded {
   <div id="replayReview" hidden>
     <div class="actions">
       <button type="button" class="secondary" id="replayPlay">Pause</button>
+      <button type="button" class="secondary" id="replayBackFrame">Previous frame</button>
+      <button type="button" class="secondary" id="replayForwardFrame">Next frame</button>
       <label>Speed <select id="replaySpeed"><option value="0.25">¼×</option><option value="0.5" selected>½×</option><option value="1">1×</option></select></label>
       <button type="button" class="secondary" id="replayNext">Next detected lift</button>
     </div>
@@ -507,6 +509,7 @@ section.camera-expanded {
   let viewingClip, viewingSavedId;
   let currentSaved = false;
   let replayPosition = 0;
+  let replayDuration = 0;
   let lastPlaybackTime;
   const recentPoses = [];
 
@@ -844,7 +847,7 @@ section.camera-expanded {
       if (practice) {
         practice.streak = previousFoot && foot !== previousFoot ? practice.streak + 1 : 1;
         const newest = recentPoses[recentPoses.length - 1];
-        if (newest?.time === now) newest.foot = foot;
+        if (newest?.sampleTime === now) newest.foot = foot;
         if (practice.streak > practice.best) {
           practice.best = practice.streak;
           if (practice.best >= 4 && replayOptIn.checked) {
@@ -888,8 +891,11 @@ section.camera-expanded {
             ? [11, 12].every(index => points?.[index]?.visibility >= 0.7)
             : [27, 28].every(index => points?.[index]?.visibility >= 0.7);
           if (replayOptIn.checked && (quiz || drill.round !== null) && clearPose) {
-            recentPoses.push({ time: now, points: points.map(({ x, y, visibility }) => ({ x, y, visibility })) });
-            while (now - recentPoses[0].time > 3000) recentPoses.shift();
+            const time = video.currentTime * 1000;
+            if (recentPoses.length && time <= recentPoses[recentPoses.length - 1].time) recentPoses.length = 0;
+            recentPoses.push({ time, sampleTime: now,
+              points: points.map(({ x, y, visibility }) => ({ x, y, visibility })) });
+            while (time - recentPoses[0].time > 6000) recentPoses.shift();
             if (quiz && !replayClip && recentPoses.length >= 2) replayButton.hidden = false;
             else if (practice && !practice.replay?.best) {
               practice.replay = poseClip(connections) || practice.replay;
@@ -1054,16 +1060,33 @@ section.camera-expanded {
     const start = frames[0].time;
     const time = start + replayPosition;
     let frame = frames[0];
+    let nextFrame;
     let lift;
     for (const item of frames) {
-      if (item.time > time) break;
+      if (item.time > time) {
+        nextFrame = item;
+        break;
+      }
       frame = item;
       if (item.foot) lift = item;
     }
     replaySeek.value = String(Math.round(replayPosition));
-    drawPose(frame.points, connections, replayCanvas, replayContext);
+    let points = frame.points;
+    if (nextFrame && nextFrame.time - frame.time <= 250) {
+      const blend = (time - frame.time) / (nextFrame.time - frame.time);
+      points = frame.points.map((point, index) => {
+        const next = nextFrame.points[index];
+        if (!(point?.visibility >= 0.55 && next?.visibility >= 0.55)) return point;
+        return {
+          x: point.x + (next.x - point.x) * blend,
+          y: point.y + (next.y - point.y) * blend,
+          visibility: Math.min(point.visibility, next.visibility)
+        };
+      });
+    }
+    drawPose(points, connections, replayCanvas, replayContext);
     const visibleLift = lift && time - lift.time <= 240 ? lift.foot : null;
-    const ankle = frame.points?.[visibleLift === 'left' ? 27 : 28];
+    const ankle = points?.[visibleLift === 'left' ? 27 : 28];
     if (visibleLift && ankle?.visibility >= 0.7) {
       replayContext.strokeStyle = '#fff';
       replayContext.lineWidth = Math.max(2, replayCanvas.width / 180);
@@ -1075,21 +1098,21 @@ section.camera-expanded {
     const nextLift = frames.some(item => item.foot && item.time > time + 1);
     replayNext.disabled = !nextLift;
     replayReadout.textContent = (replayPosition / 1000).toFixed(1) + ' s / ' +
-      (Number(replaySeek.max) / 1000).toFixed(1) + ' s · ' +
+      (replayDuration / 1000).toFixed(1) + ' s · ' +
       (visibleLift ? (visibleLift === 'left' ? 'Left' : 'Right') + ' foot lift' : 'Skeleton replay');
   }
 
   function playReplay(now) {
     const elapsed = lastPlaybackTime === undefined ? 0 : now - lastPlaybackTime;
     lastPlaybackTime = now;
-    replayPosition = Math.min(Number(replaySeek.max), replayPosition + elapsed * Number(replaySpeed.value || 0.5));
+    replayPosition = Math.min(replayDuration, replayPosition + elapsed * Number(replaySpeed.value || 0.5));
     renderReplay();
-    if (replayPosition >= Number(replaySeek.max)) pauseReplay();
+    if (replayPosition >= replayDuration) pauseReplay();
     else replayFrame = requestAnimationFrame(playReplay);
   }
 
   function resumeReplay() {
-    if (replayPosition >= Number(replaySeek.max)) replayPosition = 0;
+    if (replayPosition >= replayDuration) replayPosition = 0;
     replayPlay.textContent = 'Pause';
     replayFrame = requestAnimationFrame(playReplay);
   }
@@ -1105,7 +1128,8 @@ section.camera-expanded {
     replayCanvas.height = height;
     replayCanvas.hidden = replayReview.hidden = false;
     replayPosition = 0;
-    replaySeek.max = String(Math.ceil(frames[frames.length - 1].time - frames[0].time));
+    replayDuration = frames[frames.length - 1].time - frames[0].time;
+    replaySeek.max = String(Math.ceil(replayDuration));
     renderReplay();
     replayCanvas.scrollIntoView({ block: 'nearest' });
     resumeReplay();
@@ -1125,9 +1149,30 @@ section.camera-expanded {
   replaySeek.addEventListener('input', () => {
     if (!viewingClip) return;
     pauseReplay();
-    replayPosition = Number(replaySeek.value);
+    replayPosition = Math.min(replayDuration, Number(replaySeek.value));
     renderReplay();
   });
+  function stepReplay(direction) {
+    if (!viewingClip) return;
+    pauseReplay();
+    const { frames } = viewingClip;
+    const start = frames[0].time;
+    const time = start + replayPosition;
+    if (direction > 0) {
+      const next = frames.find(frame => frame.time > time + 0.5);
+      if (next) replayPosition = next.time - start;
+    } else {
+      for (let index = frames.length - 1; index >= 0; index--) {
+        if (frames[index].time < time - 0.5) {
+          replayPosition = frames[index].time - start;
+          break;
+        }
+      }
+    }
+    renderReplay();
+  }
+  document.getElementById('replayBackFrame').addEventListener('click', () => stepReplay(-1));
+  document.getElementById('replayForwardFrame').addEventListener('click', () => stepReplay(1));
   replayNext.addEventListener('click', () => {
     if (!viewingClip) return;
     const { frames } = viewingClip;
