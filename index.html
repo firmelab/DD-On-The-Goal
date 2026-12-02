@@ -302,11 +302,11 @@ section.camera-expanded {
 <div class="tile"><h2>👟 Toe Taps</h2><p>Alternate feet on the ball.</p><a class="btn" href="#taps">Open exercise →</a></div>
 <div class="tile"><h2>🔶 Cone Dribbling</h2><p>Weave around three safe markers.</p><a class="btn" href="#cones">Open exercise →</a></div>
 <div class="tile"><h2>Sole Rolls</h2><p>Roll the ball across your body with the sole.</p><a class="btn" href="#rolls">Open exercise</a></div><div class="tile"><h2>Inside Touches</h2><p>Pass the ball back and forth between your feet.</p><a class="btn" href="#inside">Open exercise</a></div><div class="tile"><h2>🧠 Soccer IQ</h2><p>Learn decisions and ball control.</p><a class="btn" href="#iq">Open exercise →</a></div></div><p class="small muted">No login. Progress stays on this device. Buttons open exercise pages even if scripts are restricted; timers and audio require a browser that runs JavaScript.</p></section>
-<section id="traffic" class="screen"><a class="btn secondary" href="#home">← All exercises</a><div class="panel"><h2>🚦 Traffic Lights</h2><p>GREEN: small touches. YELLOW: walk with ball. RED: stop with sole.</p><div><span id="green" class="lamp green"></span><span id="yellow" class="lamp yellow"></span><span id="red" class="lamp red on"></span></div><div class="cue" id="trafficCue">RED — Stop with your sole</div><div class="big" id="trafficClock">01:00</div><div class="actions"><button onclick="start('traffic')">▶ Start</button><button class="secondary" onclick="pause()">Pause / Resume</button><button class="secondary" onclick="cue()">Next light</button><button onclick="finish()">Finish & Save</button></div><p id="trafficStatus" class="notice" aria-live="polite"></p></div></section>
-<section id="taps" class="screen"><a class="btn secondary" href="#home">← All exercises</a><div class="panel"><h2>👟 Toe Taps</h2><p>Alternate feet on top of a stationary ball. Keep your balance. Manually count successful touches. With the camera on, listen for an alternating-feet cue.</p><div class="big" id="tapsClock">01:00</div><div class="cue">Touches: <span id="tapCount">0</span></div><p id="tapStreak" class="notice" hidden></p><div class="actions"><button onclick="tap()">+ One touch</button><button class="secondary" onclick="start('taps')">▶ Start</button><button class="secondary" onclick="pause()">Pause / Resume</button><button onclick="finish()">Finish & Save</button></div><p id="tapsStatus" class="notice" aria-live="polite"></p></div></section>
-<section id="cones" class="screen"><a class="btn secondary" href="#home">← All exercises</a><div class="panel"><h2>🔶 Cone Dribbling</h2><p>Set three soft markers in a safe space. Weave around them using small touches. Look up when safe.</p><div class="cue">🔶 &nbsp; ⚽ &nbsp; 🔶 &nbsp; 🔶</div><div class="big" id="conesClock">01:00</div><div class="actions"><button onclick="start('cones')">▶ Start</button><button class="secondary" onclick="pause()">Pause / Resume</button><button onclick="finish()">Finish & Save</button></div><p id="conesStatus" class="notice" aria-live="polite"></p></div></section>
+<section id="traffic" class="screen"><a class="btn secondary" href="#home">← All exercises</a> <button type="button" class="secondary" onclick="openCoachReview()">Coach Review</button><div class="panel"><h2>🚦 Traffic Lights</h2><p>GREEN: small touches. YELLOW: walk with ball. RED: stop with sole.</p><div><span id="green" class="lamp green"></span><span id="yellow" class="lamp yellow"></span><span id="red" class="lamp red on"></span></div><div class="cue" id="trafficCue">RED — Stop with your sole</div><div class="big" id="trafficClock">01:00</div><div class="actions"><button onclick="start('traffic')">▶ Start</button><button class="secondary" onclick="pause()">Pause / Resume</button><button class="secondary" onclick="cue()">Next light</button><button onclick="finish()">Finish & Save</button></div><p id="trafficStatus" class="notice" aria-live="polite"></p></div></section>
+<section id="taps" class="screen"><a class="btn secondary" href="#home">← All exercises</a> <button type="button" class="secondary" onclick="openCoachReview()">Coach Review</button><div class="panel"><h2>👟 Toe Taps</h2><p>Alternate feet on top of a stationary ball. Keep your balance. Manually count successful touches. With the camera on, listen for an alternating-feet cue.</p><div class="big" id="tapsClock">01:00</div><div class="cue">Touches: <span id="tapCount">0</span></div><p id="tapStreak" class="notice" hidden></p><div class="actions"><button onclick="tap()">+ One touch</button><button class="secondary" onclick="start('taps')">▶ Start</button><button class="secondary" onclick="pause()">Pause / Resume</button><button onclick="finish()">Finish & Save</button></div><p id="tapsStatus" class="notice" aria-live="polite"></p></div></section>
+<section id="cones" class="screen"><a class="btn secondary" href="#home">← All exercises</a> <button type="button" class="secondary" onclick="openCoachReview()">Coach Review</button><div class="panel"><h2>🔶 Cone Dribbling</h2><p>Set three soft markers in a safe space. Weave around them using small touches. Look up when safe.</p><div class="cue">🔶 &nbsp; ⚽ &nbsp; 🔶 &nbsp; 🔶</div><div class="big" id="conesClock">01:00</div><div class="actions"><button onclick="start('cones')">▶ Start</button><button class="secondary" onclick="pause()">Pause / Resume</button><button onclick="finish()">Finish & Save</button></div><p id="conesStatus" class="notice" aria-live="polite"></p></div></section>
 <section id="rolls" class="screen">
-  <a class="btn secondary" href="#home">← All exercises</a>
+  <a class="btn secondary" href="#home">← All exercises</a> <button type="button" class="secondary" onclick="openCoachReview()">Coach Review</button>
   <div class="panel">
     <h2>Sole Rolls</h2>
     <p>Use the sole of one foot to roll the ball gently across your body. Reset under control and try the other foot.</p>
@@ -316,7 +316,7 @@ section.camera-expanded {
   </div>
 </section>
 <section id="inside" class="screen">
-  <a class="btn secondary" href="#home">← All exercises</a>
+  <a class="btn secondary" href="#home">← All exercises</a> <button type="button" class="secondary" onclick="openCoachReview()">Coach Review</button>
   <div class="panel">
     <h2>Inside Touches</h2>
     <p>Use the inside of each foot to pass the ball back and forth between your feet. Start slowly and keep the ball within reach.</p>
@@ -325,7 +325,7 @@ section.camera-expanded {
     <p id="insideStatus" class="notice" aria-live="polite"></p>
   </div>
 </section>
-<section id="iq" class="screen"><a class="btn secondary" href="#home">← All exercises</a><div class="panel"><h2>🧠 Soccer IQ</h2><p>Tap the correct answer. Each correct answer earns points. With the practice camera on, you’ll also hear why each answer is correct.</p><div id="quiz"><div class="question"><strong>On RED, what do you do?</strong><button onclick="answer(this,true)">Stop ball with your sole</button><button onclick="answer(this,false)">Kick ball away</button></div><div class="question"><strong>For close dribbling, use:</strong><button onclick="answer(this,true)">Small touches</button><button onclick="answer(this,false)">Huge kicks</button></div><div class="question"><strong>When the space is unsafe:</strong><button onclick="answer(this,true)">Stop and clear it</button><button onclick="answer(this,false)">Run faster</button></div><div class="question"><strong>When dribbling, you should:</strong><button onclick="answer(this,true)">Look up when safe</button><button onclick="answer(this,false)">Keep eyes closed</button></div></div><p id="iqStatus" class="notice" aria-live="polite">Answer the four questions.</p><button onclick="finishQuiz()">Finish quiz & Save</button></div></section>
+<section id="iq" class="screen"><a class="btn secondary" href="#home">← All exercises</a> <button type="button" class="secondary" onclick="openCoachReview()">Coach Review</button><div class="panel"><h2>🧠 Soccer IQ</h2><p>Tap the correct answer. Each correct answer earns points. With the practice camera on, you’ll also hear why each answer is correct.</p><div id="quiz"><div class="question"><strong>On RED, what do you do?</strong><button onclick="answer(this,true)">Stop ball with your sole</button><button onclick="answer(this,false)">Kick ball away</button></div><div class="question"><strong>For close dribbling, use:</strong><button onclick="answer(this,true)">Small touches</button><button onclick="answer(this,false)">Huge kicks</button></div><div class="question"><strong>When the space is unsafe:</strong><button onclick="answer(this,true)">Stop and clear it</button><button onclick="answer(this,false)">Run faster</button></div><div class="question"><strong>When dribbling, you should:</strong><button onclick="answer(this,true)">Look up when safe</button><button onclick="answer(this,false)">Keep eyes closed</button></div></div><p id="iqStatus" class="notice" aria-live="polite">Answer the four questions.</p><button onclick="finishQuiz()">Finish quiz & Save</button></div></section>
 <section class="panel" aria-labelledby="cameraHeading">
   <h2 id="cameraHeading">📷 Optional practice camera</h2>
   <p class="muted">Enable the camera to see a live skeleton overlay. Keep your head and feet in frame. All exercises work with the camera off.</p>
@@ -392,6 +392,7 @@ section.camera-expanded {
   <summary>Coach Review</summary>
   <p class="small">Clips and notes stay in this browser. Anyone using this browser profile can open them. Use nicknames on shared devices.</p>
   <label>Student filter <input id="coachFilter" type="search" maxlength="40"></label>
+  <label>Lesson <select id="coachLesson"><option value="">All lessons</option><option>Traffic Lights</option><option>Toe Taps</option><option>Cone Dribbling</option><option>Sole Rolls</option><option>Inside Touches</option><option>Soccer IQ</option></select></label>
   <label>Saved clips <select id="coachClips"></select></label>
   <div class="actions">
     <button type="button" class="secondary" id="coachOpen">Review clip</button>
@@ -490,6 +491,7 @@ section.camera-expanded {
   const replaySaveStatus = document.getElementById('replaySaveStatus');
   const coachLibrary = document.getElementById('coachLibrary');
   const coachFilter = document.getElementById('coachFilter');
+  const coachLesson = document.getElementById('coachLesson');
   const coachClips = document.getElementById('coachClips');
   const coachNote = document.getElementById('coachNote');
   const coachStatus = document.getElementById('coachStatus');
@@ -1132,7 +1134,8 @@ section.camera-expanded {
   function refreshLibrary(selectedId = coachClips.value) {
     try {
       const filter = coachFilter.value.trim().toLowerCase();
-      const clips = readLibrary().filter(item => item.student.toLowerCase().includes(filter));
+      const clips = readLibrary().filter(item => item.student.toLowerCase().includes(filter) &&
+        (!coachLesson.value || item.lesson === coachLesson.value));
       coachClips.textContent = '';
       for (const item of clips) {
         const option = document.createElement('option');
@@ -1188,6 +1191,16 @@ section.camera-expanded {
     if (coachLibrary.open) refreshLibrary();
   });
   coachFilter.addEventListener('input', () => refreshLibrary());
+  coachLesson.addEventListener('change', () => refreshLibrary());
+  window.openCoachReview = () => {
+    const lesson = location.hash.slice(1);
+    coachLesson.value = lessonGuides[lesson]?.title || '';
+    coachFilter.value = '';
+    coachLibrary.open = true;
+    refreshLibrary();
+    coachLibrary.scrollIntoView({ block: 'start' });
+    coachFilter.focus({ preventScroll: true });
+  };
   coachClips.addEventListener('change', () => refreshLibrary());
   document.getElementById('coachOpen').addEventListener('click', () => {
     try {
