@@ -289,7 +289,7 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
 .move-diagram > span { position: absolute; }
 .move-diagram [hidden] { display: none; }
 .move-foot, .move-ball {
-  transform: translate(-50%, -50%); transition: left 240ms ease, top 240ms ease;
+  transform: translate(-50%, -50%);
 }
 .move-foot {
   width: 21px; height: 31px; display: grid; place-items: end center; padding-bottom: 2px;
@@ -328,7 +328,6 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
 }
 .move-instruction { min-height: 2.7em; line-height: 1.4; margin: 4px 0 8px; }
 #moveStepCount { margin: 0; font-variant-numeric: tabular-nums; }
-@media (prefers-reduced-motion: reduce) { .move-foot, .move-ball { transition: none; } }
 </style></head><body><div class="wrap"><header class="site-header">
   <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">DD</span><span>DD On The Goal</span></a>
   <button type="button" class="secondary home-coach" onclick="openCoachReview()">Coach Review</button>
@@ -431,6 +430,7 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
       <p id="moveStepCount" class="small muted"></p>
       <p id="moveInstruction" class="move-instruction" role="status"></p>
       <div class="actions">
+        <button type="button" id="movePlayback" class="secondary">Play demo</button>
         <button type="button" id="movePrevious" class="secondary">Previous</button>
         <button type="button" id="moveNext" class="secondary">Next step</button>
         <button type="button" id="moveDemoTry">Try it</button>
@@ -522,6 +522,7 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
   const moveDemo = document.getElementById('moveDemo');
   const movePrevious = document.getElementById('movePrevious');
   const moveNext = document.getElementById('moveNext');
+  const movePlayback = document.getElementById('movePlayback');
   const moveDemoTry = document.getElementById('moveDemoTry');
   const moveGuideTitle = document.getElementById('moveGuideTitle');
   const diagramBall = document.getElementById('moveBall');
@@ -532,6 +533,8 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
   const moveStepCount = document.getElementById('moveStepCount');
   const moveInstruction = document.getElementById('moveInstruction');
   let guideStep = 0;
+  let guideTimer = null;
+  let guideAnimations = [];
   const lessonGuides = {
     traffic: {
       title: 'Traffic Lights',
@@ -689,6 +692,7 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
   }
 
   function showLessonGuide(cameraOn) {
+    stopGuidePlayback();
     const lesson = location.hash.slice(1);
     if (!Object.prototype.hasOwnProperty.call(lessonGuides, lesson)) {
       replayPreference.hidden = true;
@@ -707,11 +711,15 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
     moveGuide.open = cameraOn && (lesson === 'iq' || window.practiceSetup().enabled);
   }
 
-  function renderGuideStep() {
+  function renderGuideStep(animate = false) {
+    guideAnimations.forEach(animation => animation.cancel());
+    guideAnimations = [];
     const steps = lessonGuides[guideLesson].steps;
     const diagrams = guideDiagrams[guideLesson];
     const [ball, left, right, signal] = diagrams[guideStep];
-    const priorBall = guideStep ? diagrams[guideStep - 1][0] : ball;
+    const prior = guideStep ? diagrams[guideStep - 1]
+      : guideLesson === 'taps' ? diagrams[diagrams.length - 1] : diagrams[0];
+    const priorBall = prior[0];
     const place = (element, position) => {
       element.hidden = !position;
       if (!position) return;
@@ -733,6 +741,32 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
     moveInstruction.textContent = steps[guideStep];
     movePrevious.disabled = guideStep === 0;
     moveNext.disabled = guideStep === steps.length - 1;
+
+    if (!animate || !diagramBall.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    [[diagramBall, priorBall, ball], [diagramLeft, prior[1], left],
+      [diagramRight, prior[2], right]].forEach(([element, from, to]) => {
+      if (!from || !to || (from[0] === to[0] && from[1] === to[1])) return;
+      guideAnimations.push(element.animate([
+        { left: from[0] + '%', top: from[1] + '%' },
+        { left: to[0] + '%', top: to[1] + '%' }
+      ], { duration: 850, easing: 'ease-in-out' }));
+    });
+    const contact = signal?.includes('sole') || signal === 'Red';
+    if (contact) {
+      guideAnimations.push(diagramBall.animate([
+        { boxShadow: '0 0 0 0 #9af0bc00' },
+        { boxShadow: '0 0 0 5px #9af0bca0', offset: 0.7 },
+        { boxShadow: '0 0 0 8px #9af0bc00' }
+      ], { duration: 1050 }));
+    }
+  }
+
+  function stopGuidePlayback() {
+    if (guideTimer !== null) clearTimeout(guideTimer);
+    guideTimer = null;
+    movePlayback.textContent = 'Play demo';
+    guideAnimations.forEach(animation => animation.cancel());
+    guideAnimations = [];
   }
 
   function report(message) {
@@ -1184,16 +1218,43 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
     if (event.key === 'Escape' && expand.getAttribute('aria-pressed') === 'true') setExpanded(false);
   });
   movePrevious.addEventListener('click', () => {
+    stopGuidePlayback();
     if (guideLesson && guideStep > 0) { guideStep--; renderGuideStep(); }
   });
   moveNext.addEventListener('click', () => {
+    stopGuidePlayback();
     if (guideLesson && guideStep < lessonGuides[guideLesson].steps.length - 1) {
       guideStep++;
-      renderGuideStep();
+      renderGuideStep(true);
     }
+  });
+  movePlayback.addEventListener('click', () => {
+    if (!guideLesson) return;
+    if (guideTimer !== null) {
+      stopGuidePlayback();
+      return;
+    }
+    guideStep = 0;
+    movePlayback.textContent = 'Stop demo';
+    function playStep() {
+      renderGuideStep(true);
+      guideTimer = setTimeout(() => {
+        if (!moveGuide.open || guideStep === lessonGuides[guideLesson].steps.length - 1) {
+          stopGuidePlayback();
+          return;
+        }
+        guideStep++;
+        playStep();
+      }, 2300);
+    }
+    playStep();
+  });
+  moveGuide.addEventListener('toggle', () => {
+    if (!moveGuide.open) stopGuidePlayback();
   });
   moveDemoTry.addEventListener('click', () => {
     if (!guideLesson) return;
+    stopGuidePlayback();
     moveGuide.open = false;
     if (guideLesson === 'iq') {
       if (expand.getAttribute('aria-pressed') === 'true') setExpanded(false);
