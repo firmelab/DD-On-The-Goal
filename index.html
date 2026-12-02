@@ -137,41 +137,7 @@ section[aria-labelledby="cameraHeading"] {
 .move-guide summary { padding: 12px 14px; font-weight: 800; color: #c4f9d4; cursor: pointer; }
 .move-guide summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .move-guide-body { display: grid; grid-template-columns: minmax(140px, 180px) 1fr; gap: 12px; padding: 0 14px 14px; align-items: center; }
-.move-guide ol { padding-left: 1.45em; margin: 8px 0; }
-.move-guide li + li { margin-top: .35em; }
-.toe-demo {
-  --demo-time: 3s;
-  position: relative;
-  width: 144px;
-  height: 152px;
-  justify-self: center;
-  border-bottom: 2px solid #70bb92;
-  background: radial-gradient(ellipse at bottom, #24513b, transparent 75%);
-}
-.toe-demo.is-slow { --demo-time: 5.5s; }
-.toe-demo span { position: absolute; }
-.demo-head { left: 58px; top: 5px; width: 28px; height: 28px; border: 2px solid #adf3c6; border-radius: 50%; }
-.demo-shirt { left: 52px; top: 36px; width: 40px; height: 52px; border: 2px solid #c490ff; border-radius: 13px 13px 8px 8px; background: #381d56; }
-.demo-limb {
-  top: 83px;
-  width: 8px;
-  height: 51px;
-  background: #9af0bc;
-  border-radius: 6px;
-  transform-origin: center top;
-  animation: demo-tap var(--demo-time) infinite;
-}
-.demo-limb span { bottom: -6px; left: -7px; width: 22px; height: 16px; border-radius: 5px; background: #d5a5ff; color: #160c20; text-align: center; font: 800 11px/16px system-ui; }
-.demo-right { left: 54px; --lean: -28deg; }
-.demo-left { left: 82px; --lean: 28deg; animation-delay: calc(var(--demo-time) / -2); }
-.demo-ball { left: 57px; bottom: -2px; font-size: 26px; line-height: 1; }
-@keyframes demo-tap {
-  0%, 42%, 100% { transform: rotate(0) scaleY(1); }
-  18%, 25% { transform: rotate(var(--lean)) scaleY(.82); }
-}
-#moveDemoSlow[aria-pressed="true"] { border-color: var(--mint); color: var(--mint); }
 @media (max-width: 560px) { .move-guide-body { grid-template-columns: 1fr; } }
-@media (prefers-reduced-motion: reduce) { .demo-limb { animation: none; } }
 
 body.camera-view-expanded { overflow: hidden; }
 section.camera-expanded {
@@ -211,72 +177,8 @@ section.camera-expanded {
   .camera-expanded > :not(.camera-stage) { grid-column: 2; }
 }
 
-.demo-signal, .demo-markers, .demo-teammate { display: none; }
-.toe-demo[data-lesson="traffic"] { --demo-time: 5s; }
-.toe-demo[data-lesson="traffic"].is-slow { --demo-time: 8s; }
-[data-lesson="traffic"] .demo-left { animation: none; }
-[data-lesson="traffic"] .demo-right { animation: demo-sole-stop var(--demo-time) infinite; }
-[data-lesson="traffic"] .demo-ball { animation: demo-ball-stop var(--demo-time) infinite; }
-[data-lesson="traffic"] .demo-signal {
-  display: grid; gap: 4px; right: 1px; top: 8px; padding: 5px;
-  border: 1px solid #86b69b; border-radius: 6px; background: #101c17;
-}
-.demo-signal i { width: 9px; height: 9px; border-radius: 50%; background: #394540; }
-.demo-signal i:nth-child(1) { animation: demo-green var(--demo-time) infinite; }
-.demo-signal i:nth-child(2) { animation: demo-yellow var(--demo-time) infinite; }
-.demo-signal i:nth-child(3) { animation: demo-red var(--demo-time) infinite; }
-@keyframes demo-green { 0%,28% { background: #4ef59a; } 29%,100% { background: #394540; } }
-@keyframes demo-yellow { 0%,28%,61%,100% { background: #394540; } 29%,60% { background: #ffd75e; } }
-@keyframes demo-red { 0%,60% { background: #394540; } 61%,100% { background: #ff6969; } }
-@keyframes demo-ball-stop { 0% { transform: translateX(-32px); } 28% { transform: translateX(-12px); } 61%,100% { transform: translateX(0); } }
-@keyframes demo-sole-stop { 0%,58%,100% { transform: rotate(0); } 66%,92% { transform: rotate(-28deg) scaleY(.82); } }
-
-[data-lesson="cones"] .demo-head, [data-lesson="cones"] .demo-shirt,
-[data-lesson="cones"] .demo-limb, [data-lesson="iq"] .demo-limb { display: none; }
-[data-lesson="cones"] .demo-markers { display: grid; left: 64px; top: 19px; gap: 24px; }
-.demo-markers i { width: 16px; height: 17px; background: #ffbc68; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-[data-lesson="cones"] .demo-ball { left: 59px; bottom: 2px; animation: demo-weave var(--demo-time) linear infinite; }
-@keyframes demo-weave {
-  0% { transform: translate(-24px, 0); }
-  25% { transform: translate(-30px, -33px); }
-  50% { transform: translate(29px, -64px); }
-  75% { transform: translate(-28px, -105px); }
-  100% { transform: translate(19px, -124px); }
-}
-[data-lesson="iq"] .demo-head { left: 8px; top: 64px; }
-[data-lesson="iq"] .demo-shirt { left: 3px; top: 93px; height: 34px; }
-[data-lesson="iq"] .demo-teammate { display: block; right: 8px; top: 17px; width: 28px; height: 28px; border: 2px solid #c490ff; border-radius: 50%; background: #381d56; }
-[data-lesson="iq"] .demo-ball { left: 31px; bottom: 5px; animation: demo-pass var(--demo-time) ease-in-out infinite; }
-@keyframes demo-pass { 0%,30% { transform: translate(0,0); } 82%,100% { transform: translate(55px,-98px); } }
 .camera-expanded .move-guide { flex-shrink: 0; margin: 8px 0 0; }
 .camera-expanded .move-guide[open] { max-height: 40dvh; overflow: auto; }
-@media (prefers-reduced-motion: reduce) {
-  .toe-demo[data-lesson] *, .toe-demo[data-lesson] .demo-limb { animation: none; }
-  [data-lesson="traffic"] .demo-signal i:last-child { background: #ff6969; }
-}
-
-[data-lesson="rolls"] .demo-ball { animation: demo-roll-across var(--demo-time) ease-in-out infinite; }
-[data-lesson="rolls"] .demo-right { animation: demo-sole-stop var(--demo-time) infinite reverse; }
-[data-lesson="rolls"] .demo-left { animation: none; }
-[data-lesson="inside"] .demo-ball { animation: demo-inside-touch var(--demo-time) ease-in-out infinite; }
-[data-lesson="inside"] .demo-limb { animation-name: demo-inside-foot; }
-@keyframes demo-roll-across {
-  0%,18% { transform: translateX(-15px); }
-  60%,82% { transform: translateX(15px) rotate(75deg); }
-  100% { transform: translateX(-15px); }
-}
-@keyframes demo-inside-touch {
-  0%,16%,100% { transform: translateX(-13px); }
-  50%,66% { transform: translateX(13px); }
-}
-@keyframes demo-inside-foot {
-  0%,20%,100% { transform: rotate(0); }
-  35%,45% { transform: rotate(var(--lean)); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .toe-demo[data-lesson="rolls"] *, .toe-demo[data-lesson="inside"] * { animation: none; }
-}
-
 .replay-controls { margin: 10px 0; }
 .replay-controls label { display: block; cursor: pointer; }
 #replayButton { margin-top: 8px; }
@@ -378,19 +280,55 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
   .screen > .panel .actions button { padding-inline: 10px; }
 }
 
-[data-lesson="pullback"] .demo-left, [data-lesson="stop"] .demo-left { animation: none; }
-[data-lesson="pullback"] .demo-right, [data-lesson="stop"] .demo-right { animation: demo-sole-stop var(--demo-time) infinite; }
-[data-lesson="pullback"] .demo-ball { animation: demo-pullback var(--demo-time) ease-in-out infinite; }
-[data-lesson="stop"] .demo-ball { animation: demo-ball-stop var(--demo-time) linear infinite; }
-[data-lesson="stop"]::after { content: ""; position: absolute; right: 54px; bottom: 0; height: 25px; border-left: 2px dashed #fff; }
-@keyframes demo-pullback {
-  0%, 45% { transform: translate(5px, 0); }
-  68% { transform: translate(-13px, 0) rotate(-35deg); }
-  90%, 100% { transform: translate(-34px, 0) rotate(-95deg); }
+
+.move-diagram {
+  position: relative; width: min(100%, 180px); aspect-ratio: 1; justify-self: center;
+  overflow: hidden; border: 1px solid #548565; border-radius: 10px;
+  background: repeating-linear-gradient(90deg, #153829 0 22px, #1a402f 22px 44px);
 }
-@media (prefers-reduced-motion: reduce) {
-  .toe-demo[data-lesson="pullback"] *, .toe-demo[data-lesson="stop"] * { animation: none; }
+.move-diagram > span { position: absolute; }
+.move-diagram [hidden] { display: none; }
+.move-foot, .move-ball {
+  transform: translate(-50%, -50%); transition: left 240ms ease, top 240ms ease;
 }
+.move-foot {
+  width: 21px; height: 31px; display: grid; place-items: end center; padding-bottom: 2px;
+  border: 1px solid #e8caff; border-radius: 10px 10px 6px 6px;
+  background: #513774; color: #fff; font: 800 10px system-ui;
+}
+.move-ball { z-index: 1; font-size: 20px; line-height: 1; }
+.move-signal {
+  top: 6px; left: 6px; z-index: 2; border-radius: 4px; padding: 3px 6px;
+  background: #0d2018; color: #d8fae4; font-size: .72rem; font-weight: 800;
+}
+[data-lesson="traffic"][data-step="1"] .move-signal { background: #b6f5bc; color: #11291a; }
+[data-lesson="traffic"][data-step="2"] .move-signal { background: #ffe592; color: #302406; }
+[data-lesson="traffic"][data-step="3"] .move-signal { background: #ffa9ab; color: #38151a; }
+.move-path { height: 2px; transform-origin: 0 50%; border-top: 2px dashed #f7e8a7; }
+.move-path::after {
+  content: ""; position: absolute; right: 0; top: -5px;
+  width: 6px; height: 6px; border-top: 2px solid #f7e8a7;
+  border-right: 2px solid #f7e8a7; transform: rotate(45deg);
+}
+.move-field-line, .move-cones, .move-teammate { display: none; }
+[data-lesson="stop"] .move-field-line, [data-lesson="receive"] .move-field-line {
+  display: block; top: 27%; left: 10%; width: 80%; border-top: 3px dashed #e2eee5;
+}
+[data-lesson="receive"] .move-field-line { top: 22%; border-top-style: solid; }
+[data-lesson="cones"] .move-cones, [data-lesson="gate"] .move-cones {
+  display: flex; top: 22%; bottom: 25%; left: calc(50% - 7px); flex-direction: column; justify-content: space-between;
+}
+[data-lesson="gate"] .move-cones {
+  top: 39%; left: 27%; right: 27%; flex-direction: row;
+}
+[data-lesson="gate"] .move-cones i:last-child { display: none; }
+.move-cones i { width: 14px; height: 15px; background: #ffd184; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+[data-lesson="iq"] .move-teammate {
+  display: block; top: 13%; right: 7%; color: #e6ceff; font-size: .67rem;
+}
+.move-instruction { min-height: 2.7em; line-height: 1.4; margin: 4px 0 8px; }
+#moveStepCount { margin: 0; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .move-foot, .move-ball { transition: none; } }
 </style></head><body><div class="wrap"><header class="site-header">
   <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">DD</span><span>DD On The Goal</span></a>
   <button type="button" class="secondary home-coach" onclick="openCoachReview()">Coach Review</button>
@@ -408,7 +346,7 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
 <a class="lesson-card" href="#traffic"><h2>🚦 Traffic Lights</h2><p>Small touches, walk, stop with sole.</p><span class="lesson-chevron" aria-hidden="true">›</span></a>
 <a class="lesson-card" href="#taps"><h2>👟 Toe Taps</h2><p>Alternate feet on the ball.</p><span class="lesson-chevron" aria-hidden="true">›</span></a>
 <a class="lesson-card" href="#cones"><h2>🔶 Cone Dribbling</h2><p>Weave around three safe markers.</p><span class="lesson-chevron" aria-hidden="true">›</span></a>
-<a class="lesson-card" href="#rolls"><h2>Sole Rolls</h2><p>Roll the ball across your body with the sole.</p><span class="lesson-chevron" aria-hidden="true">›</span></a><a class="lesson-card" href="#inside"><h2>Inside Touches</h2><p>Pass the ball back and forth between your feet.</p><span class="lesson-chevron" aria-hidden="true">›</span></a><a class="lesson-card" href="#pullback"><h2>Pullback Turn</h2><p>Pull the ball back and change direction.</p><span class="lesson-chevron" aria-hidden="true">›</span></a><a class="lesson-card" href="#stop"><h2>Dribble and Stop</h2><p>Dribble to a line and stop the ball under control.</p><span class="lesson-chevron" aria-hidden="true">›</span></a><a class="lesson-card" href="#iq"><h2>🧠 Soccer IQ</h2><p>Learn decisions and ball control.</p><span class="lesson-chevron" aria-hidden="true">›</span></a></div><p class="small muted">Use a clear practice space. An adult should supervise young players. Progress stays in this browser.</p></section>
+<a class="lesson-card" href="#rolls"><h2>Sole Rolls</h2><p>Roll the ball across your body with the sole.</p><span class="lesson-chevron" aria-hidden="true">›</span></a><a class="lesson-card" href="#inside"><h2>Inside Touches</h2><p>Pass the ball back and forth between your feet.</p><span class="lesson-chevron" aria-hidden="true">›</span></a><a class="lesson-card" href="#pullback"><h2>Pullback Turn</h2><p>Pull the ball back and change direction.</p><span class="lesson-chevron" aria-hidden="true">›</span></a><a class="lesson-card" href="#stop"><h2>Dribble and Stop</h2><p>Dribble to a line and stop the ball under control.</p><span class="lesson-chevron" aria-hidden="true">›</span></a><a class="lesson-card" href="#gate"><h2>Gate Passing</h2><p>Pass through two markers with control.</p><span class="lesson-chevron" aria-hidden="true">›</span></a><a class="lesson-card" href="#receive"><h2>Wall First Touch</h2><p>Cushion the return and keep the ball close.</p><span class="lesson-chevron" aria-hidden="true">›</span></a><a class="lesson-card" href="#iq"><h2>🧠 Soccer IQ</h2><p>Learn decisions and ball control.</p><span class="lesson-chevron" aria-hidden="true">›</span></a></div><p class="small muted">Use a clear practice space. An adult should supervise young players. Progress stays in this browser.</p></section>
 <section id="traffic" class="screen"><a class="btn secondary" href="#home">← All exercises</a> <button type="button" class="secondary" onclick="openCoachReview()">Coach Review</button><div class="panel"><h2>🚦 Traffic Lights</h2><p>GREEN: small touches. YELLOW: walk with ball. RED: stop with sole.</p><div><span id="green" class="lamp green"></span><span id="yellow" class="lamp yellow"></span><span id="red" class="lamp red on"></span></div><div class="cue" id="trafficCue">RED — Stop with your sole</div><div class="lesson-readout"><div class="big" id="trafficClock">01:00</div></div><div class="actions"><button onclick="start('traffic')">▶ Start</button><button class="secondary" onclick="pause()">Pause / Resume</button><button class="secondary" onclick="cue()">Next light</button><button onclick="finish()">Finish & Save</button></div><p id="trafficStatus" class="notice" aria-live="polite"></p></div></section>
 <section id="taps" class="screen"><a class="btn secondary" href="#home">← All exercises</a> <button type="button" class="secondary" onclick="openCoachReview()">Coach Review</button><div class="panel"><h2>👟 Toe Taps</h2><p>Alternate feet on top of a stationary ball. Keep your balance. Manually count successful touches. With the camera on, listen for an alternating-feet cue.</p><div class="lesson-readout"><div class="big" id="tapsClock">01:00</div><div class="cue">Touches: <span id="tapCount">0</span></div></div><p id="tapStreak" class="notice" hidden></p><div class="actions"><button onclick="tap()">+ One touch</button><button class="secondary" onclick="start('taps')">▶ Start</button><button class="secondary" onclick="pause()">Pause / Resume</button><button onclick="finish()">Finish & Save</button></div><p id="tapsStatus" class="notice" aria-live="polite"></p></div></section>
 <section id="cones" class="screen"><a class="btn secondary" href="#home">← All exercises</a> <button type="button" class="secondary" onclick="openCoachReview()">Coach Review</button><div class="panel"><h2>🔶 Cone Dribbling</h2><p>Set three soft markers in a safe space. Weave around them using small touches. Look up when safe.</p><div class="cue">🔶 &nbsp; ⚽ &nbsp; 🔶 &nbsp; 🔶</div><div class="lesson-readout"><div class="big" id="conesClock">01:00</div></div><div class="actions"><button onclick="start('cones')">▶ Start</button><button class="secondary" onclick="pause()">Pause / Resume</button><button onclick="finish()">Finish & Save</button></div><p id="conesStatus" class="notice" aria-live="polite"></p></div></section>
@@ -452,6 +390,26 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
     <p id="stopStatus" class="notice" aria-live="polite"></p>
   </div>
 </section>
+<section id="gate" class="screen">
+  <a class="btn secondary" href="#home">← All exercises</a> <button type="button" class="secondary" onclick="openCoachReview()">Coach Review</button>
+  <div class="panel">
+    <h2>Gate Passing</h2>
+    <p>Set two soft markers as a gate. Point your standing foot at the gate and pass through it with the inside of your other foot.</p>
+    <div class="lesson-readout"><div class="big" id="gateClock">01:00</div></div>
+    <div class="actions"><button onclick="start('gate')">▶ Start</button><button class="secondary" onclick="pause()">Pause / Resume</button><button onclick="finish()">Finish &amp; Save</button></div>
+    <p id="gateStatus" class="notice" aria-live="polite"></p>
+  </div>
+</section>
+<section id="receive" class="screen">
+  <a class="btn secondary" href="#home">← All exercises</a> <button type="button" class="secondary" onclick="openCoachReview()">Coach Review</button>
+  <div class="panel">
+    <h2>Wall First Touch</h2>
+    <p>Use a clear wall or a partner. Make a gentle pass, then soften your foot as the ball returns so it stays within reach.</p>
+    <div class="lesson-readout"><div class="big" id="receiveClock">01:00</div></div>
+    <div class="actions"><button onclick="start('receive')">▶ Start</button><button class="secondary" onclick="pause()">Pause / Resume</button><button onclick="finish()">Finish &amp; Save</button></div>
+    <p id="receiveStatus" class="notice" aria-live="polite"></p>
+  </div>
+</section>
 <section id="iq" class="screen"><a class="btn secondary" href="#home">← All exercises</a> <button type="button" class="secondary" onclick="openCoachReview()">Coach Review</button><div class="panel"><h2>🧠 Soccer IQ</h2><p>Tap the correct answer. Each correct answer earns points. With the practice camera on, you’ll also hear why each answer is correct.</p><div id="quiz"><div class="question"><strong>On RED, what do you do?</strong><button onclick="answer(this,true)">Stop ball with your sole</button><button onclick="answer(this,false)">Kick ball away</button></div><div class="question"><strong>For close dribbling, use:</strong><button onclick="answer(this,true)">Small touches</button><button onclick="answer(this,false)">Huge kicks</button></div><div class="question"><strong>When the space is unsafe:</strong><button onclick="answer(this,true)">Stop and clear it</button><button onclick="answer(this,false)">Run faster</button></div><div class="question"><strong>When dribbling, you should:</strong><button onclick="answer(this,true)">Look up when safe</button><button onclick="answer(this,false)">Keep eyes closed</button></div></div><p id="iqStatus" class="notice" aria-live="polite">Answer the four questions.</p><button onclick="finishQuiz()">Finish quiz & Save</button></div></section>
 <section class="panel" aria-labelledby="cameraHeading">
   <h2 id="cameraHeading">📷 Optional practice camera</h2>
@@ -459,24 +417,22 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
 <details id="moveGuide" class="move-guide" hidden open>
   <summary id="moveGuideTitle">Watch the Move</summary>
   <div class="move-guide-body">
-    <div id="moveDemo" class="toe-demo" aria-hidden="true">
-      <span class="demo-head"></span>
-      <span class="demo-shirt"></span>
-      <span class="demo-limb demo-right"><span>R</span></span>
-      <span class="demo-limb demo-left"><span>L</span></span>
-      <span class="demo-ball">⚽</span>
-      <span class="demo-signal"><i></i><i></i><i></i></span>
-      <span class="demo-markers"><i></i><i></i><i></i></span>
-      <span class="demo-teammate"></span>
+    <div id="moveDemo" class="move-diagram" aria-hidden="true">
+      <span id="moveSignal" class="move-signal"></span>
+      <span class="move-field-line"></span>
+      <span class="move-cones"><i></i><i></i><i></i></span>
+      <span class="move-teammate">Teammate</span>
+      <span id="movePath" class="move-path"></span>
+      <span id="moveLeft" class="move-foot">L</span>
+      <span id="moveRight" class="move-foot">R</span>
+      <span id="moveBall" class="move-ball">⚽</span>
     </div>
     <div>
-      <ol>
-        <li id="moveStep1"></li>
-        <li id="moveStep2"></li>
-        <li id="moveStep3"></li>
-      </ol>
+      <p id="moveStepCount" class="small muted"></p>
+      <p id="moveInstruction" class="move-instruction" role="status"></p>
       <div class="actions">
-        <button type="button" id="moveDemoSlow" class="secondary" aria-pressed="false">Slow motion</button>
+        <button type="button" id="movePrevious" class="secondary">Previous</button>
+        <button type="button" id="moveNext" class="secondary">Next step</button>
         <button type="button" id="moveDemoTry">Try it</button>
       </div>
     </div>
@@ -521,7 +477,7 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
   <summary>Coach Review</summary>
   <p class="small">Clips and notes stay in this browser. Anyone using this browser profile can open them. Use nicknames on shared devices.</p>
   <label>Student filter <input id="coachFilter" type="search" maxlength="40"></label>
-  <label>Lesson <select id="coachLesson"><option value="">All lessons</option><option>Traffic Lights</option><option>Toe Taps</option><option>Cone Dribbling</option><option>Sole Rolls</option><option>Inside Touches</option><option>Pullback Turn</option><option>Dribble and Stop</option><option>Soccer IQ</option></select></label>
+  <label>Lesson <select id="coachLesson"><option value="">All lessons</option><option>Traffic Lights</option><option>Toe Taps</option><option>Cone Dribbling</option><option>Sole Rolls</option><option>Inside Touches</option><option>Pullback Turn</option><option>Dribble and Stop</option><option>Gate Passing</option><option>Wall First Touch</option><option>Soccer IQ</option></select></label>
   <label>Saved clips <select id="coachClips"></select></label>
   <div class="actions">
     <button type="button" class="secondary" id="coachOpen">Review clip</button>
@@ -564,10 +520,18 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
   const framing = document.getElementById('framingStatus');
   const moveGuide = document.getElementById('moveGuide');
   const moveDemo = document.getElementById('moveDemo');
-  const moveDemoSlow = document.getElementById('moveDemoSlow');
+  const movePrevious = document.getElementById('movePrevious');
+  const moveNext = document.getElementById('moveNext');
   const moveDemoTry = document.getElementById('moveDemoTry');
   const moveGuideTitle = document.getElementById('moveGuideTitle');
-  const guideSteps = [1, 2, 3].map(number => document.getElementById('moveStep' + number));
+  const diagramBall = document.getElementById('moveBall');
+  const diagramLeft = document.getElementById('moveLeft');
+  const diagramRight = document.getElementById('moveRight');
+  const diagramPath = document.getElementById('movePath');
+  const diagramSignal = document.getElementById('moveSignal');
+  const moveStepCount = document.getElementById('moveStepCount');
+  const moveInstruction = document.getElementById('moveInstruction');
+  let guideStep = 0;
   const lessonGuides = {
     traffic: {
       title: 'Traffic Lights',
@@ -577,7 +541,7 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
     taps: {
       title: 'Toe Taps',
       steps: ['Tap the top of the ball lightly with your right foot.', 'Put your right foot back down.',
-        'Tap with your left foot, put it down, and repeat.']
+        'Tap the top of the ball lightly with your left foot.', 'Put your left foot down and repeat.']
     },
     cones: {
       title: 'Cone Dribbling',
@@ -604,12 +568,42 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
       steps: ['Pick a line or put down two soft markers.', 'Dribble toward the line with small touches.',
         'Stop the ball with your sole before it crosses the line.']
     },
+    gate: {
+      title: 'Gate Passing',
+      steps: ['Set two markers a step apart.', 'Point your standing foot toward the gap.',
+        'Pass through the gap with the inside of your other foot.']
+    },
+    receive: {
+      title: 'Wall First Touch',
+      steps: ['Pass gently toward a clear wall or to a partner.', 'Get in line with the returning ball.',
+        'Soften your foot as it arrives to keep it within reach.']
+    },
     iq: {
       title: 'Soccer IQ',
       action: 'Go to quiz',
       steps: ['Imagine a teammate moving into open space.', 'Look for a clear path between you and your teammate.',
         'Use what you see to decide whether to pass or keep the ball.']
     }
+  };
+  // Each diagram lists the ball, left foot, and right foot from above.
+  const guideDiagrams = {
+    traffic: [[[50,72],[39,83],[56,86],'Green'], [[50,49],[43,64],[55,59],'Yellow'],
+      [[50,34],[41,45],[50,34],'Red']],
+    taps: [[[50,48],[36,66],[50,48],'Right sole'], [[50,48],[36,66],[64,66],'Reset'],
+      [[50,48],[50,48],[64,66],'Left sole'], [[50,48],[36,66],[64,66],'Reset']],
+    cones: [[[48,82],[37,90],[55,92]], [[32,55],[24,66],[40,68]], [[67,26],[59,38],[74,41]]],
+    rolls: [[[67,50],[40,63],[67,50],'Right sole'], [[38,50],[46,66],[38,50],'Roll across'],
+      [[58,50],[58,50],[66,66],'Left sole']],
+    inside: [[[62,52],[31,60],[69,60]], [[36,52],[27,60],[62,60],'Right inside'],
+      [[62,52],[35,60],[71,60],'Left inside']],
+    pullback: [[[50,42],[40,58],[50,42],'Sole stop'], [[50,66],[39,57],[50,66],'Pull back'],
+      [[42,85],[39,65],[54,72],'Turn and go']],
+    stop: [[[50,76],[41,89],[57,89]], [[50,52],[42,65],[56,65]], [[50,37],[40,50],[50,37],'Sole stop']],
+    gate: [[[50,77],[42,87],[58,88]], [[50,77],[40,77],[59,85],'Plant foot'],
+      [[50,21],[40,77],[51,77],'Inside pass']],
+    receive: [[[50,31],[40,80],[52,74],'Gentle pass'], [[50,62],[39,77],[56,77],'Get in line'],
+      [[50,74],[39,80],[54,80],'Cushion']],
+    iq: [[[35,74],null,null], [[35,74],null,null,'Check the lane'], [[72,27],null,null,'Open pass']]
   };
   let guideLesson = null;
   const cameraPanel = document.getElementById('cameraHeading').parentElement;
@@ -702,15 +696,43 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
       moveGuide.hidden = true;
       return;
     }
-    const { title, steps, action = 'Try it' } = lessonGuides[lesson];
+    const { title, action = 'Try it' } = lessonGuides[lesson];
+    if (guideLesson !== lesson) guideStep = 0;
     guideLesson = lesson;
     replayPreference.hidden = !replayContext;
     moveGuideTitle.textContent = 'Watch the Move · ' + title;
-    moveDemo.setAttribute('data-lesson', lesson);
-    guideSteps.forEach((item, index) => { item.textContent = steps[index]; });
+    renderGuideStep();
     moveDemoTry.textContent = action;
     moveGuide.hidden = false;
     moveGuide.open = cameraOn && (lesson === 'iq' || window.practiceSetup().enabled);
+  }
+
+  function renderGuideStep() {
+    const steps = lessonGuides[guideLesson].steps;
+    const diagrams = guideDiagrams[guideLesson];
+    const [ball, left, right, signal] = diagrams[guideStep];
+    const priorBall = guideStep ? diagrams[guideStep - 1][0] : ball;
+    const place = (element, position) => {
+      element.hidden = !position;
+      if (!position) return;
+      element.style.left = position[0] + '%';
+      element.style.top = position[1] + '%';
+    };
+    moveDemo.setAttribute('data-lesson', guideLesson);
+    moveDemo.setAttribute('data-step', String(guideStep + 1));
+    place(diagramBall, ball);
+    place(diagramLeft, left);
+    place(diagramRight, right);
+    diagramSignal.textContent = signal || '';
+    diagramSignal.hidden = !signal;
+    const dx = ball[0] - priorBall[0], dy = ball[1] - priorBall[1];
+    place(diagramPath, dx || dy ? priorBall : null);
+    diagramPath.style.width = Math.hypot(dx, dy) + '%';
+    diagramPath.style.transform = 'rotate(' + Math.atan2(dy, dx) + 'rad)';
+    moveStepCount.textContent = 'Step ' + (guideStep + 1) + ' of ' + steps.length;
+    moveInstruction.textContent = steps[guideStep];
+    movePrevious.disabled = guideStep === 0;
+    moveNext.disabled = guideStep === steps.length - 1;
   }
 
   function report(message) {
@@ -1161,10 +1183,14 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && expand.getAttribute('aria-pressed') === 'true') setExpanded(false);
   });
-  moveDemoSlow.addEventListener('click', () => {
-    const slow = moveDemoSlow.getAttribute('aria-pressed') !== 'true';
-    moveDemoSlow.setAttribute('aria-pressed', String(slow));
-    moveDemo.classList.toggle('is-slow', slow);
+  movePrevious.addEventListener('click', () => {
+    if (guideLesson && guideStep > 0) { guideStep--; renderGuideStep(); }
+  });
+  moveNext.addEventListener('click', () => {
+    if (guideLesson && guideStep < lessonGuides[guideLesson].steps.length - 1) {
+      guideStep++;
+      renderGuideStep();
+    }
   });
   moveDemoTry.addEventListener('click', () => {
     if (!guideLesson) return;
@@ -1500,7 +1526,7 @@ function syncCameraDrill(){
   if(!active)return;
   by('cameraDrillClock').textContent=by(active+'Clock').textContent;
   by('cameraDrillStatus').textContent=by(active+'Status').textContent;
-  by('cameraDrillDetail').textContent=active==='traffic'?by('trafficCue').textContent:active==='taps'?'Touches: '+touches:({cones:'Cone Dribbling',rolls:'Sole Rolls',inside:'Inside Touches',pullback:'Pullback Turn',stop:'Dribble and Stop'}[active]||'');
+  by('cameraDrillDetail').textContent=active==='traffic'?by('trafficCue').textContent:active==='taps'?'Touches: '+touches:({cones:'Cone Dribbling',rolls:'Sole Rolls',inside:'Inside Touches',pullback:'Pullback Turn',stop:'Dribble and Stop',gate:'Gate Passing',receive:'Wall First Touch'}[active]||'');
   by('cameraNextLight').hidden=active!=='traffic';
   by('cameraAddTouch').hidden=active!=='taps';
   by('cameraStreak').hidden=active!=='taps'||by('tapStreak').hidden;
@@ -1509,7 +1535,7 @@ function syncCameraDrill(){
 window.syncCameraDrill=syncCameraDrill;
 window.startCameraDrill=function(){if(active)window.start(active)};
 function status(s){if(active)by(active+'Status').textContent=s;syncCameraDrill()}
-function change(){resetTimer();active=null;window.cameraOff();var id=location.hash.slice(1);if(['traffic','taps','cones','rolls','inside','pullback','stop'].includes(id)){active=id;clock();status('Ready to train.');if(id==='traffic'){light=2;setLight()}}}function setLight(){coachReset();['green','yellow','red'].forEach(function(k,i){by(k).classList.toggle('on',i===light)});by('trafficCue').textContent=cues[light][1];syncCameraDrill()}window.start=function(id){if(active!==id){active=id;resetTimer()}
+function change(){resetTimer();active=null;window.cameraOff();var id=location.hash.slice(1);if(['traffic','taps','cones','rolls','inside','pullback','stop','gate','receive'].includes(id)){active=id;clock();status('Ready to train.');if(id==='traffic'){light=2;setLight()}}}function setLight(){coachReset();['green','yellow','red'].forEach(function(k,i){by(k).classList.toggle('on',i===light)});by('trafficCue').textContent=cues[light][1];syncCameraDrill()}window.start=function(id){if(active!==id){active=id;resetTimer()}
   if((started&&!paused)||countdown!==null)return;
   if(!started&&window.practiceCameraActive()){by("moveGuide").open=false;
     by("framingStatus").hidden=true;status('Get in position. Starting in 5 seconds.');
@@ -1521,7 +1547,7 @@ function change(){resetTimer();active=null;window.cameraOff();var id=location.ha
 };function beginDrill(id){
   if(!started)window.beginPracticeRecap(id);
   started=true;
-paused=false;status('Training in progress');if(id==='traffic'){light=0;setLight();say('Green light. Take small touches.')}else say({taps:'Start toe taps. Alternate your feet.',cones:'Start dribbling around the markers.',rolls:'Start sole rolls. Roll gently across your body.',inside:'Start inside touches. Keep the ball between your feet.',pullback:'Start pullback turns. Pull back, turn, and take a small touch.',stop:'Start dribbling. Stop the ball before the line.'}[id]);clearInterval(ticker);ticker=setInterval(function(){if(paused)return;seconds=Math.max(0,seconds-1);clock();if(active==='traffic'&&seconds>0&&seconds%8===0)window.cue();if(seconds===0)window.finish()},1000)}window.pause=function(){if(countdown!==null){resetTimer();status('Countdown canceled. Press Start when ready.');say('Countdown canceled.');return}if(!started){status('Press Start first.');return}paused=!paused;coachReset();status(paused?'Paused':'Training in progress');say(paused?'Paused':'Keep going')};window.cue=function(){if(active!=='traffic')return;light=(light+1)%3;setLight();say(['Green light. Take small touches.','Yellow light. Walk with the ball.','Red light. Stop the ball with your sole.'][light])};window.tap=function(){touches++;by('tapCount').textContent=touches;syncCameraDrill()};window.finish=function(){if(countdown!==null){resetTimer();status('Countdown canceled. Press Start when ready.');say('Countdown canceled.');return}if(!active||!started){status('Press Start first.');return}var id=active;var recap=window.finishPracticeRecap(id);resetTimer();var earned=20+(id==='taps'?Math.min(touches,40):0);progress.points+=earned;progress.sessions++;save();status('Saved! +'+earned+' practice points.'+(recap?' '+recap:''));say(recap||'Great work. Session complete.')};window.answer=function(button,isCorrect){var group=button.parentElement;if(group.dataset.done)return;group.dataset.done='yes';answered++;if(isCorrect)correct++;button.style.background=isCorrect?'#7fe3a0':'#ef9b91';Array.from(group.querySelectorAll('button')).forEach(function(b){b.disabled=true});
+paused=false;status('Training in progress');if(id==='traffic'){light=0;setLight();say('Green light. Take small touches.')}else say({taps:'Start toe taps. Alternate your feet.',cones:'Start dribbling around the markers.',rolls:'Start sole rolls. Roll gently across your body.',inside:'Start inside touches. Keep the ball between your feet.',pullback:'Start pullback turns. Pull back, turn, and take a small touch.',stop:'Start dribbling. Stop the ball before the line.',gate:'Start gate passing. Aim between the markers.',receive:'Start first touch practice. Cushion the return.'}[id]);clearInterval(ticker);ticker=setInterval(function(){if(paused)return;seconds=Math.max(0,seconds-1);clock();if(active==='traffic'&&seconds>0&&seconds%8===0)window.cue();if(seconds===0)window.finish()},1000)}window.pause=function(){if(countdown!==null){resetTimer();status('Countdown canceled. Press Start when ready.');say('Countdown canceled.');return}if(!started){status('Press Start first.');return}paused=!paused;coachReset();status(paused?'Paused':'Training in progress');say(paused?'Paused':'Keep going')};window.cue=function(){if(active!=='traffic')return;light=(light+1)%3;setLight();say(['Green light. Take small touches.','Yellow light. Walk with the ball.','Red light. Stop the ball with your sole.'][light])};window.tap=function(){touches++;by('tapCount').textContent=touches;syncCameraDrill()};window.finish=function(){if(countdown!==null){resetTimer();status('Countdown canceled. Press Start when ready.');say('Countdown canceled.');return}if(!active||!started){status('Press Start first.');return}var id=active;var recap=window.finishPracticeRecap(id);resetTimer();var earned=20+(id==='taps'?Math.min(touches,40):0);progress.points+=earned;progress.sessions++;save();status('Saved! +'+earned+' practice points.'+(recap?' '+recap:''));say(recap||'Great work. Session complete.')};window.answer=function(button,isCorrect){var group=button.parentElement;if(group.dataset.done)return;group.dataset.done='yes';answered++;if(isCorrect)correct++;button.style.background=isCorrect?'#7fe3a0':'#ef9b91';Array.from(group.querySelectorAll('button')).forEach(function(b){b.disabled=true});
   var explanations = [
     'On red, stop the ball with the sole of your foot.',
     'Small touches keep the ball close so you can change direction.',
