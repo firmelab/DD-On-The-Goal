@@ -2,7 +2,7 @@
 :root{font-family:system-ui,-apple-system,sans-serif;background:#0d241d;color:#f4fff7}*{box-sizing:border-box}body{margin:0}.wrap{max-width:850px;margin:auto;padding:18px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #37634d;padding:12px 0}h1{font-size:clamp(30px,6vw,50px);margin:14px 0}h2{margin:8px 0 12px}.muted{color:#b5d1c1}.panel{background:#193c2d;border:1px solid #36644b;border-radius:20px;padding:20px;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile{background:#24513b;border-radius:16px;padding:18px}.btn,button{display:inline-block;background:#f0c65b;color:#15291d;text-decoration:none;font-weight:800;padding:13px 16px;border:0;border-radius:12px;cursor:pointer;font-size:15px;min-height:46px}.btn.secondary,button.secondary{background:#315f49;color:white}.actions{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}.screen{display:none;scroll-margin-top:12px}#home{display:block}body:has(.screen:target) #home{display:none} .screen:target{display:block} .big{font-size:50px;font-weight:900;font-variant-numeric:tabular-nums}.cue{font-size:25px;font-weight:800;margin:15px 0;min-height:64px}.lamp{width:55px;height:55px;border-radius:50%;background:#34463d;display:inline-block;margin:5px;border:3px solid #587563}.lamp.green.on{background:#29d464}.lamp.yellow.on{background:#ffce3c}.lamp.red.on{background:#f04444}video{width:100%;max-height:350px;background:#07150f;border-radius:14px} .small{font-size:13px}.stat{font-size:27px;font-weight:900} .notice{color:#ffdd8d} .question button{display:block;margin:8px 0;width:100%;text-align:left}.question{margin:12px 0}.hidden{display:none!important}@media(max-width:460px){.grid{grid-template-columns:1fr}.wrap{padding:12px}.panel{padding:16px}}
 
 .camera-stage{position:relative;height:clamp(250px,76vw,540px);background:#07150f;border-radius:14px;overflow:hidden}
-.camera-stage video,.camera-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}
+.camera-stage video,.camera-stage canvas{position:absolute;inset:0;width:100%;height:100%;max-height:none;border-radius:0;object-fit:contain;transform:scaleX(-1)}
 .camera-stage canvas{pointer-events:none}
 button:disabled{cursor:default;opacity:.65}
 :root {
@@ -283,6 +283,19 @@ section.camera-expanded {
 #replayCanvas { display: block; width: auto; max-width: 100%; max-height: min(36vh, 280px); margin: 8px auto 0; background: #060409; border: 1px solid #65a781; transform: scaleX(-1); }
 .replay-controls [hidden] { display: none !important; }
 .camera-expanded .replay-controls { flex-shrink: 0; }
+#replayReview input[type="range"] { display: block; width: 100%; margin: 8px 0; }
+#replaySpeed { padding: 8px; margin-left: 4px; border: 1px solid #9865c8; border-radius: 6px; }
+#replayReview .actions { align-items: center; }
+#replayReadout { font-variant-numeric: tabular-nums; }
+
+.coach-library { margin: 12px 0; padding: 10px 14px; border: 1px solid #548565; border-radius: 8px; }
+.coach-library summary { cursor: pointer; font-weight: 800; color: var(--mint); }
+.coach-library label, #replaySave label { display: block; margin: 8px 0; }
+.coach-library input, .coach-library select, .coach-library textarea, #replaySave input {
+  display: block; width: 100%; max-width: 440px; margin-top: 4px; padding: 8px;
+  font: inherit; color: inherit; background: #100b17; border: 1px solid #8053a9; border-radius: 6px;
+}
+.camera-expanded .coach-library[open] { max-height: 36dvh; overflow: auto; }
 </style></head><body><div class="wrap"><header><strong>⚽ DD ON THE GOAL</strong><span class="muted">FREE V2.0</span></header>
 <section id="home"><div class="panel"><div class="muted">HOME TRAINING ACADEMY</div><h1>Train anywhere.<br>Grow every day.</h1><p>Choose an exercise. Use a safe, clear space and have an adult supervise young players.</p><a class="btn" href="#traffic">Start Traffic Lights →</a></div><div class="grid"><div class="tile">⭐ <span id="points" class="stat">0</span><div class="muted">Practice points</div></div><div class="tile">🏆 <span id="sessions" class="stat">0</span><div class="muted">Completed sessions</div></div></div><h2>Choose your training</h2><div class="grid">
 <div class="tile"><h2>🚦 Traffic Lights</h2><p>Small touches, walk, stop with sole.</p><a class="btn" href="#traffic">Open exercise →</a></div>
@@ -368,8 +381,37 @@ section.camera-expanded {
 </div>
 <div class="replay-controls" id="replayControls" hidden>
   <label><input type="checkbox" id="replayOptIn"> Enable skeleton replay for this camera session</label>
-  <button type="button" class="secondary" id="replayButton" hidden>Replay best streak at half speed</button>
-  <canvas id="replayCanvas" aria-label="Half-speed replay of your Toe Taps skeleton" hidden></canvas>
+  <button type="button" class="secondary" id="replayButton" hidden>Review best streak</button>
+  <div id="replaySave" hidden>
+    <label>Student nickname <input id="replayStudent" maxlength="40" autocomplete="off"></label>
+    <button type="button" id="replayStore">Save for coach</button>
+    <p class="small" id="replaySaveStatus" role="status"></p>
+  </div>
+</div>
+<details class="coach-library" id="coachLibrary">
+  <summary>Coach Review</summary>
+  <p class="small">Clips and notes stay in this browser. Anyone using this browser profile can open them. Use nicknames on shared devices.</p>
+  <label>Student filter <input id="coachFilter" type="search" maxlength="40"></label>
+  <label>Saved clips <select id="coachClips"></select></label>
+  <div class="actions">
+    <button type="button" class="secondary" id="coachOpen">Review clip</button>
+    <button type="button" class="secondary" id="coachDelete">Delete clip</button>
+  </div>
+  <label>Coach note <textarea id="coachNote" maxlength="500" rows="3"></textarea></label>
+  <button type="button" class="secondary" id="coachSaveNote">Save note</button>
+  <p id="coachStatus" class="small" role="status"></p>
+</details>
+<div class="replay-controls">
+  <canvas id="replayCanvas" aria-label="Replay of your practice skeleton" hidden></canvas>
+  <div id="replayReview" hidden>
+    <div class="actions">
+      <button type="button" class="secondary" id="replayPlay">Pause</button>
+      <label>Speed <select id="replaySpeed"><option value="0.25">¼×</option><option value="0.5" selected>½×</option><option value="1">1×</option></select></label>
+      <button type="button" class="secondary" id="replayNext">Next detected lift</button>
+    </div>
+    <label>Replay timeline <input type="range" id="replaySeek" min="0" step="1" value="0"></label>
+    <p id="replayReadout" class="small"></p>
+  </div>
 </div>
   <p id="coachingCue" class="notice" role="status" hidden>Try alternating feet.</p><p id="framingStatus" class="notice" role="status" hidden></p><p id="cameraStatus" class="notice" role="status">Camera off.</p>
   <p class="small muted">Your browser downloads the tracking software and model when you enable the camera and grant access. Camera frames and pose landmarks stay in memory on this device. The app does not record or upload them, and it never requests microphone access.</p>
@@ -437,17 +479,60 @@ section.camera-expanded {
   const replayControls = document.getElementById('replayControls');
   const replayButton = document.getElementById('replayButton');
   const replayCanvas = document.getElementById('replayCanvas');
+  const replayReview = document.getElementById('replayReview');
+  const replayPlay = document.getElementById('replayPlay');
+  const replaySpeed = document.getElementById('replaySpeed');
+  const replaySeek = document.getElementById('replaySeek');
+  const replayNext = document.getElementById('replayNext');
+  const replayReadout = document.getElementById('replayReadout');
+  const replaySave = document.getElementById('replaySave');
+  const replayStudent = document.getElementById('replayStudent');
+  const replaySaveStatus = document.getElementById('replaySaveStatus');
+  const coachLibrary = document.getElementById('coachLibrary');
+  const coachFilter = document.getElementById('coachFilter');
+  const coachClips = document.getElementById('coachClips');
+  const coachNote = document.getElementById('coachNote');
+  const coachStatus = document.getElementById('coachStatus');
+  const libraryKey = 'ddgoal_coach_clips_v1';
   const replayContext = replayCanvas.getContext('2d');
   let replayFrame, replayClip;
+  let viewingClip, viewingSavedId;
+  let currentSaved = false;
+  let replayPosition = 0;
+  let lastPlaybackTime;
   const recentPoses = [];
 
+  function poseClip(connections) {
+    if (recentPoses.length < 2) return null;
+    return {
+      frames: recentPoses.slice(), connections,
+      width: video.videoWidth, height: video.videoHeight
+    };
+  }
+
+  function offerReplay(clip, bestStreak = false) {
+    replayClip = clip;
+    currentSaved = false;
+    replaySave.hidden = !clip;
+    replaySaveStatus.textContent = '';
+    replayButton.hidden = !clip;
+    replayButton.textContent = bestStreak ? 'Review best streak' : 'Review recent movement';
+    replayNext.hidden = !clip?.frames.some(frame => frame.foot);
+  }
+
   function clearReplay() {
-    if (replayFrame !== undefined) cancelAnimationFrame(replayFrame);
-    replayFrame = undefined;
+    pauseReplay();
     recentPoses.length = 0;
     replayClip = null;
+    viewingClip = viewingSavedId = null;
+    currentSaved = false;
+    replaySave.hidden = true;
+    replaySaveStatus.textContent = '';
+    replayStudent.value = '';
     if (practice) practice.replay = null;
-    replayButton.hidden = replayCanvas.hidden = true;
+    replayButton.hidden = replayCanvas.hidden = replayReview.hidden = true;
+    replayReadout.textContent = '';
+    replayPosition = 0;
     replayCanvas.width = replayCanvas.height = 1;
   }
 
@@ -745,13 +830,13 @@ section.camera-expanded {
       armed = false;
       if (practice) {
         practice.streak = previousFoot && foot !== previousFoot ? practice.streak + 1 : 1;
+        const newest = recentPoses[recentPoses.length - 1];
+        if (newest?.time === now) newest.foot = foot;
         if (practice.streak > practice.best) {
           practice.best = practice.streak;
-          if (practice.best >= 4 && replayOptIn.checked && recentPoses.length >= 2) {
-            practice.replay = {
-              frames: recentPoses.slice(), connections,
-              width: video.videoWidth, height: video.videoHeight
-            };
+          if (practice.best >= 4 && replayOptIn.checked) {
+            const clip = poseClip(connections);
+            if (clip) practice.replay = { ...clip, best: practice.best };
           }
         }
         showStreak();
@@ -785,12 +870,18 @@ section.camera-expanded {
           const result = session.detector.detectForVideo(input, now);
           const points = result.landmarks?.[0];
           const drill = window.practiceCoaching();
-          if (replayOptIn.checked && drill.exercise === 'taps' && drill.round !== null &&
-              [27, 28].every(index => points?.[index]?.visibility >= 0.7)) {
+          const quiz = guideLesson === 'iq';
+          const clearPose = quiz
+            ? [11, 12].every(index => points?.[index]?.visibility >= 0.7)
+            : [27, 28].every(index => points?.[index]?.visibility >= 0.7);
+          if (replayOptIn.checked && (quiz || drill.round !== null) && clearPose) {
             recentPoses.push({ time: now, points: points.map(({ x, y, visibility }) => ({ x, y, visibility })) });
             while (now - recentPoses[0].time > 3000) recentPoses.shift();
+            if (quiz && !replayClip && recentPoses.length >= 2) replayButton.hidden = false;
+            else if (practice && drill.exercise !== 'taps') practice.replay = poseClip(connections) || practice.replay;
           } else {
             recentPoses.length = 0;
+            if (quiz && !replayClip) replayButton.hidden = true;
           }
           canvas.hidden = !draw(smooth(points, now), connections);
           checkFraming(points, now);
@@ -868,9 +959,10 @@ section.camera-expanded {
       expand.disabled = false;
       if (location.hash === '#taps') {
         showStreak();
-        replayControls.hidden = !replayContext;
       }
       showLessonGuide(true);
+      replayControls.hidden = !guideLesson || !replayContext;
+      replayButton.textContent = guideLesson === 'taps' ? 'Review best streak' : 'Review recent movement';
       stage = 'tracking';
       report('Loading body tracking…');
       const { FilesetResolver, PoseLandmarker } = await import(runtime + '/vision_bundle.mjs');
@@ -889,6 +981,7 @@ section.camera-expanded {
       }
       clearTimeout(session.timeout);
       session.detector = detector;
+      session.connections = PoseLandmarker.POSE_CONNECTIONS;
       track(session, PoseLandmarker.POSE_CONNECTIONS);
     } catch (error) {
       if (current !== session) return;
@@ -931,23 +1024,210 @@ section.camera-expanded {
   replayOptIn.addEventListener('change', () => {
     if (!replayOptIn.checked) clearReplay();
   });
-  replayButton.addEventListener('click', () => {
-    if (!replayClip || !replayContext) return;
+  function pauseReplay() {
     if (replayFrame !== undefined) cancelAnimationFrame(replayFrame);
-    const { frames, connections, width, height } = replayClip;
+    replayFrame = undefined;
+    lastPlaybackTime = undefined;
+    replayPlay.textContent = 'Play';
+  }
+
+  function renderReplay() {
+    const { frames, connections } = viewingClip;
+    const start = frames[0].time;
+    const time = start + replayPosition;
+    let frame = frames[0];
+    let lift;
+    for (const item of frames) {
+      if (item.time > time) break;
+      frame = item;
+      if (item.foot) lift = item;
+    }
+    replaySeek.value = String(Math.round(replayPosition));
+    drawPose(frame.points, connections, replayCanvas, replayContext);
+    const visibleLift = lift && time - lift.time <= 240 ? lift.foot : null;
+    const ankle = frame.points?.[visibleLift === 'left' ? 27 : 28];
+    if (visibleLift && ankle?.visibility >= 0.7) {
+      replayContext.strokeStyle = '#fff';
+      replayContext.lineWidth = Math.max(2, replayCanvas.width / 180);
+      replayContext.beginPath();
+      replayContext.arc(ankle.x * replayCanvas.width, ankle.y * replayCanvas.height,
+        Math.max(8, replayCanvas.width / 45), 0, 2 * Math.PI);
+      replayContext.stroke();
+    }
+    const nextLift = frames.some(item => item.foot && item.time > time + 1);
+    replayNext.disabled = !nextLift;
+    replayReadout.textContent = (replayPosition / 1000).toFixed(1) + ' s / ' +
+      (Number(replaySeek.max) / 1000).toFixed(1) + ' s · ' +
+      (visibleLift ? (visibleLift === 'left' ? 'Left' : 'Right') + ' foot lift' : 'Skeleton replay');
+  }
+
+  function playReplay(now) {
+    const elapsed = lastPlaybackTime === undefined ? 0 : now - lastPlaybackTime;
+    lastPlaybackTime = now;
+    replayPosition = Math.min(Number(replaySeek.max), replayPosition + elapsed * Number(replaySpeed.value || 0.5));
+    renderReplay();
+    if (replayPosition >= Number(replaySeek.max)) pauseReplay();
+    else replayFrame = requestAnimationFrame(playReplay);
+  }
+
+  function resumeReplay() {
+    if (replayPosition >= Number(replaySeek.max)) replayPosition = 0;
+    replayPlay.textContent = 'Pause';
+    replayFrame = requestAnimationFrame(playReplay);
+  }
+
+  function openReplay(clip, savedId = null) {
+    if (!clip || !replayContext) return;
+    pauseReplay();
+    viewingClip = clip;
+    viewingSavedId = savedId;
+    const { frames, width, height } = clip;
+    replayNext.hidden = !frames.some(frame => frame.foot);
     replayCanvas.width = width;
     replayCanvas.height = height;
-    replayCanvas.hidden = false;
-    let startTime;
-    let index = 0;
-    function play(now) {
-      startTime ??= now;
-      const time = frames[0].time + (now - startTime) / 2;
-      while (index + 1 < frames.length && frames[index + 1].time <= time) index++;
-      drawPose(frames[index].points, connections, replayCanvas, replayContext);
-      replayFrame = index + 1 < frames.length ? requestAnimationFrame(play) : undefined;
+    replayCanvas.hidden = replayReview.hidden = false;
+    replayPosition = 0;
+    replaySeek.max = String(Math.ceil(frames[frames.length - 1].time - frames[0].time));
+    resumeReplay();
+  }
+  replayButton.addEventListener('click', () => {
+    if (guideLesson === 'iq' && current?.connections) {
+      const clip = poseClip(current.connections);
+      if (clip) offerReplay(clip);
     }
-    replayFrame = requestAnimationFrame(play);
+    openReplay(replayClip);
+  });
+  replayPlay.addEventListener('click', () => {
+    if (!viewingClip) return;
+    if (replayFrame === undefined) resumeReplay();
+    else pauseReplay();
+  });
+  replaySeek.addEventListener('input', () => {
+    if (!viewingClip) return;
+    pauseReplay();
+    replayPosition = Number(replaySeek.value);
+    renderReplay();
+  });
+  replayNext.addEventListener('click', () => {
+    if (!viewingClip) return;
+    const { frames } = viewingClip;
+    const start = frames[0].time;
+    const next = frames.find(item => item.foot && item.time > start + replayPosition + 1);
+    if (!next) return;
+    pauseReplay();
+    replayPosition = next.time - start;
+    renderReplay();
+  });
+
+  function readLibrary() {
+    const clips = JSON.parse(localStorage.getItem(libraryKey) || '[]');
+    if (!Array.isArray(clips)) throw new Error('Invalid clip library');
+    return clips;
+  }
+
+  function writeLibrary(clips) {
+    localStorage.setItem(libraryKey, JSON.stringify(clips));
+  }
+
+  function refreshLibrary(selectedId = coachClips.value) {
+    try {
+      const filter = coachFilter.value.trim().toLowerCase();
+      const clips = readLibrary().filter(item => item.student.toLowerCase().includes(filter));
+      coachClips.textContent = '';
+      for (const item of clips) {
+        const option = document.createElement('option');
+        option.value = item.id;
+        const date = new Date(item.date).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+        option.textContent = [item.student, item.lesson, date, item.result].filter(Boolean).join(' · ');
+        coachClips.appendChild(option);
+      }
+      const selected = clips.find(item => item.id === selectedId) || clips[0];
+      coachClips.value = selected?.id || '';
+      coachNote.value = selected?.note || '';
+      ['coachOpen', 'coachDelete', 'coachSaveNote'].forEach(id => {
+        document.getElementById(id).disabled = !selected;
+      });
+      coachNote.disabled = !selected;
+      coachStatus.textContent = selected ? '' : 'No matching clips saved in this browser.';
+    } catch {
+      coachStatus.textContent = 'Saved clips could not be read in this browser.';
+    }
+  }
+
+  document.getElementById('replayStore').addEventListener('click', () => {
+    if (!replayClip || currentSaved || !guideLesson) return;
+    const student = replayStudent.value.trim();
+    if (!student) {
+      replaySaveStatus.textContent = 'Enter a student nickname first.';
+      replayStudent.focus();
+      return;
+    }
+    try {
+      const clips = readLibrary();
+      if (clips.length >= 30) {
+        replaySaveStatus.textContent = 'This browser has 30 saved clips. Delete one in Coach Review to make room.';
+        return;
+      }
+      const item = {
+        id: crypto.randomUUID(),
+        student, lesson: lessonGuides[guideLesson].title,
+        date: new Date().toISOString(), note: '',
+        result: replayClip.best ? 'Best streak: ' + replayClip.best : '',
+        clip: replayClip
+      };
+      writeLibrary([item, ...clips]);
+      currentSaved = true;
+      replaySaveStatus.textContent = 'Saved for ' + student + ' in Coach Review.';
+      if (coachLibrary.open) refreshLibrary(item.id);
+    } catch {
+      replaySaveStatus.textContent = 'Could not save the clip. Check that browser storage is available.';
+    }
+  });
+
+  coachLibrary.addEventListener('toggle', () => {
+    if (coachLibrary.open) refreshLibrary();
+  });
+  coachFilter.addEventListener('input', () => refreshLibrary());
+  coachClips.addEventListener('change', () => refreshLibrary());
+  document.getElementById('coachOpen').addEventListener('click', () => {
+    try {
+      const item = readLibrary().find(clip => clip.id === coachClips.value);
+      if (!item) return refreshLibrary();
+      openReplay(item.clip, item.id);
+      replayCanvas.scrollIntoView({ block: 'nearest' });
+      coachStatus.textContent = 'Reviewing ' + item.student + ' · ' + item.lesson;
+    } catch {
+      coachStatus.textContent = 'This clip could not be opened.';
+    }
+  });
+  document.getElementById('coachSaveNote').addEventListener('click', () => {
+    try {
+      const clips = readLibrary();
+      const item = clips.find(clip => clip.id === coachClips.value);
+      if (!item) return refreshLibrary();
+      item.note = coachNote.value.trim();
+      writeLibrary(clips);
+      coachStatus.textContent = 'Coach note saved.';
+    } catch {
+      coachStatus.textContent = 'The coach note could not be saved.';
+    }
+  });
+  document.getElementById('coachDelete').addEventListener('click', () => {
+    const selectedId = coachClips.value;
+    if (!selectedId || !window.confirm('Delete this saved replay and its coach note from this browser?')) return;
+    try {
+      writeLibrary(readLibrary().filter(item => item.id !== selectedId));
+      if (viewingSavedId === selectedId) {
+        pauseReplay();
+        viewingClip = viewingSavedId = null;
+        replayCanvas.hidden = replayReview.hidden = true;
+        replayCanvas.width = replayCanvas.height = 1;
+      }
+      refreshLibrary();
+      coachStatus.textContent = 'Saved clip deleted.';
+    } catch {
+      coachStatus.textContent = 'The saved clip could not be deleted.';
+    }
   });
   window.practiceCameraActive = () => Boolean(current?.stream && video.readyState >= 2);
   function showStreak() {
@@ -964,9 +1244,8 @@ section.camera-expanded {
     const summary = practice;
     practice = null;
     if (!summary) return '';
+    offerReplay(summary.replay, exercise === 'taps');
     if (exercise === 'taps') {
-      replayClip = summary.replay;
-      replayButton.hidden = !replayClip;
       if (summary.best >= 2) {
         return 'Best streak: ' + summary.best + ' alternating lifts. ' +
           (summary.best >= 5 ? 'Goal reached. Try to match it next round.' : 'Next round, aim for five.');
