@@ -346,6 +346,10 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
 .profile-awards li { display: grid; gap: 4px; padding: 9px; background: #15121d; border: 1px solid #624680; border-radius: 6px; }
 .profile-awards li.award-earned { background: #203c2d; border-color: #77ba8b; }
 .profile-awards span { font-size: .78rem; color: #d5c5e5; }
+
+.student-feedback { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.student-feedback li { padding: 10px; border: 1px solid #548565; border-radius: 8px; background: #111e19; }
+.student-feedback p { margin: 5px 0 9px; white-space: pre-wrap; overflow-wrap: anywhere; }
 </style></head><body><div class="wrap"><header class="site-header">
   <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">DD</span><span>DD On The Goal</span></a>
   <button type="button" class="secondary home-coach" onclick="openCoachReview()">Coach Review</button>
@@ -376,6 +380,9 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
     </dl>
     <h2>Awards</h2>
     <ul id="profileAwards" class="profile-awards"></ul>
+    <h2>Coach Feedback</h2>
+    <p id="studentFeedbackStatus" class="small muted"></p>
+    <ul id="studentFeedback" class="student-feedback"></ul>
     <p class="small muted">Profiles and awards stay in this browser. Use nicknames on a shared device.</p>
   </div>
 </details>
@@ -1458,6 +1465,42 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
     localStorage.setItem(libraryKey, JSON.stringify(clips));
   }
 
+  window.refreshStudentFeedback = () => {
+    if (!document.getElementById('studentProfile').open) return;
+    const list = document.getElementById('studentFeedback');
+    const message = document.getElementById('studentFeedbackStatus');
+    const student = window.activeStudentProfile?.();
+    list.textContent = '';
+    if (!student) {
+      message.textContent = 'Select your student profile to see coach notes.';
+      return;
+    }
+    try {
+      const notes = readLibrary().filter(item => item.note && (item.studentId
+        ? item.studentId === student.id
+        : item.student.toLowerCase() === student.name.toLowerCase()));
+      message.textContent = notes.length ? '' : 'Coach notes will appear here after a saved clip is reviewed.';
+      for (const item of notes) {
+        const row = document.createElement('li');
+        const title = document.createElement('strong');
+        title.textContent = item.lesson + ' · ' + new Date(item.date).toLocaleDateString();
+        const note = document.createElement('p');
+        note.textContent = item.note;
+        const review = document.createElement('button');
+        review.type = 'button';
+        review.className = 'secondary';
+        review.textContent = 'Watch reviewed replay';
+        review.addEventListener('click', () => openReplay(item.clip, item.id));
+        row.appendChild(title);
+        row.appendChild(note);
+        row.appendChild(review);
+        list.appendChild(row);
+      }
+    } catch {
+      message.textContent = 'Coach feedback could not be loaded in this browser.';
+    }
+  };
+
   function refreshLibrary(selectedId = coachClips.value) {
     try {
       const filter = coachFilter.value.trim().toLowerCase();
@@ -1501,6 +1544,7 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
       const item = {
         id: crypto.randomUUID(),
         student, lesson: lessonGuides[guideLesson].title,
+        studentId: window.studentProfileIdForNickname?.(student),
         date: new Date().toISOString(), note: '',
         result: replayClip.best ? 'Best streak: ' + replayClip.best : '',
         clip: replayClip
@@ -1546,6 +1590,7 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
       if (!item) return refreshLibrary();
       item.note = coachNote.value.trim();
       writeLibrary(clips);
+      window.refreshStudentFeedback();
       coachStatus.textContent = 'Coach note saved.';
     } catch {
       coachStatus.textContent = 'The coach note could not be saved.';
@@ -1563,6 +1608,7 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
         replayCanvas.width = replayCanvas.height = 1;
       }
       refreshLibrary();
+      window.refreshStudentFeedback();
       coachStatus.textContent = 'Saved clip deleted.';
     } catch {
       coachStatus.textContent = 'The saved clip could not be deleted.';
@@ -1642,7 +1688,11 @@ function readProgress() {
 }
 
 let progress = readProgress();
-window.activeStudentNickname = () => studentRoster.find(item => item.id === studentId)?.name || '';
+window.activeStudentProfile = () => studentRoster.find(item => item.id === studentId);
+window.activeStudentNickname = () => window.activeStudentProfile()?.name || '';
+window.studentProfileIdForNickname = name => studentRoster.find(
+  item => item.name.toLowerCase() === name.toLowerCase()
+)?.id;
 let quizSaved = false;
 const awards = [
   ['First Session', 'Save a practice session.', stats => stats.sessions >= 1],
@@ -1661,6 +1711,7 @@ function render() {
   by('sessions').textContent = by('profileSessions').textContent = progress.sessions;
   by('profileLessons').textContent = lessonCount;
   if (!by('studentProfile').open) return;
+  window.refreshStudentFeedback();
 
   const stats = { ...progress, lessons: lessonCount };
   const awardList = by('profileAwards');
