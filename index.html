@@ -328,6 +328,24 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
 }
 .move-instruction { min-height: 2.7em; line-height: 1.4; margin: 4px 0 8px; }
 #moveStepCount { margin: 0; font-variant-numeric: tabular-nums; }
+
+.student-profile { margin: 0 0 12px; border: 1px solid #4d8b6b; border-radius: 8px 16px 8px 8px; background: #142b22; }
+.student-profile summary { padding: 12px 14px; font-weight: 800; cursor: pointer; }
+#activeStudent { margin-left: 8px; color: var(--mint); overflow-wrap: anywhere; }
+.student-profile-body { padding: 0 14px 12px; }
+.profile-controls, #studentForm { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.profile-controls { gap: 10px 16px; }
+.profile-controls label { display: grid; gap: 4px; font-size: .85rem; }
+.profile-controls input, .profile-controls select { width: min(100%, 240px); min-height: 44px; padding: 7px; border-radius: 6px; background: #120d1b; border: 1px solid #9865c8; color: inherit; font: inherit; }
+.profile-stats { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.profile-stats div { padding-left: 10px; border-left: 1px solid #548565; }
+.profile-stats dt { font-size: .8rem; color: #d5c5e5; }
+.profile-stats dd { margin: 3px 0 0; font: 800 1.3rem ui-monospace, monospace; color: var(--mint); }
+.student-profile h2 { font-size: 1.05rem; margin-bottom: 6px; }
+.profile-awards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(155px,100%),1fr)); gap: 7px; list-style: none; padding: 0; margin: 0; }
+.profile-awards li { display: grid; gap: 4px; padding: 9px; background: #15121d; border: 1px solid #624680; border-radius: 6px; }
+.profile-awards li.award-earned { background: #203c2d; border-color: #77ba8b; }
+.profile-awards span { font-size: .78rem; color: #d5c5e5; }
 </style></head><body><div class="wrap"><header class="site-header">
   <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">DD</span><span>DD On The Goal</span></a>
   <button type="button" class="secondary home-coach" onclick="openCoachReview()">Coach Review</button>
@@ -340,7 +358,28 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
       <div><dt>Completed sessions</dt><dd id="sessions">0</dd></div>
     </dl>
   </div>
-  <div class="grid lesson-grid">
+  <details id="studentProfile" class="student-profile">
+  <summary>Student Profile <span id="activeStudent">Guest</span></summary>
+  <div class="student-profile-body">
+    <div class="profile-controls">
+      <label>Switch student <select id="studentSelect"><option value="">Guest</option></select></label>
+      <form id="studentForm">
+        <label>New student nickname <input id="studentNickname" maxlength="30" required autocomplete="off" placeholder="Enter a nickname"></label>
+        <button type="submit">Add student</button>
+      </form>
+    </div>
+    <p id="studentStatus" class="notice small" role="status"></p>
+    <dl class="profile-stats">
+      <div><dt>Practice points</dt><dd id="profilePoints">0</dd></div>
+      <div><dt>Sessions saved</dt><dd id="profileSessions">0</dd></div>
+      <div><dt>Different lessons</dt><dd id="profileLessons">0</dd></div>
+    </dl>
+    <h2>Awards</h2>
+    <ul id="profileAwards" class="profile-awards"></ul>
+    <p class="small muted">Profiles and awards stay in this browser. Use nicknames on a shared device.</p>
+  </div>
+</details>
+<div class="grid lesson-grid">
 
 <a class="lesson-card" href="#traffic"><h2>🚦 Traffic Lights</h2><p>Small touches, walk, stop with sole.</p><span class="lesson-chevron" aria-hidden="true">›</span></a>
 <a class="lesson-card" href="#taps"><h2>👟 Toe Taps</h2><p>Alternate feet on the ball.</p><span class="lesson-chevron" aria-hidden="true">›</span></a>
@@ -657,6 +696,7 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
     replayClip = clip;
     currentSaved = false;
     replaySave.hidden = !clip;
+    if (clip && !replayStudent.value) replayStudent.value = window.activeStudentNickname?.() || '';
     replaySaveStatus.textContent = '';
     replayAvailability.textContent = !replayOptIn.checked ? '' : clip ? '' :
       'No replay captured. Keep your feet in view and try another round.';
@@ -1581,7 +1621,144 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
   u.pitch=.95;
   u.volume=.85;
   speechSynthesis.speak(u)
-}}catch(e){}}function read(){try{return JSON.parse(localStorage.getItem('ddgoal_v12'))||{points:0,sessions:0}}catch(e){return {points:0,sessions:0}}}var progress=read();function render(){by('points').textContent=progress.points;by('sessions').textContent=progress.sessions}function save(){try{localStorage.setItem('ddgoal_v12',JSON.stringify(progress))}catch(e){}render()}function resetTimer(){clearTimeout(countdown);countdown=null;coachReset();clearInterval(ticker);ticker=null;seconds=60;started=false;paused=false}function coachReset(){coachingRound++;by("coachingCue").hidden=true;by("framingStatus").hidden=true}window.practiceCoaching=function(){return {round:active&&started&&!paused?coachingRound:null,exercise:active,light:light,speak:say}};window.practiceSetup=function(){return {enabled:Boolean(active&&!started&&countdown===null),speak:say}};function clock(){if(active)by(active+'Clock').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');syncCameraDrill()}
+}}catch(e){}}function readStudentData(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) || fallback; }
+  catch { return fallback; }
+}
+
+const studentRosterKey = 'ddgoal_student_roster_v1';
+const selectedStudentKey = 'ddgoal_selected_student_v1';
+const guestProgressKey = 'ddgoal_v12';
+let studentRoster = readStudentData(studentRosterKey, []);
+let studentId = readStudentData(selectedStudentKey, '');
+if (!studentRoster.some(student => student.id === studentId)) studentId = '';
+
+function progressKey() {
+  return studentId ? 'ddgoal_student_progress_' + studentId : guestProgressKey;
+}
+
+function readProgress() {
+  return readStudentData(progressKey(), { points: 0, sessions: 0 });
+}
+
+let progress = readProgress();
+window.activeStudentNickname = () => studentRoster.find(item => item.id === studentId)?.name || '';
+let quizSaved = false;
+const awards = [
+  ['First Session', 'Save a practice session.', stats => stats.sessions >= 1],
+  ['Century Club', 'Earn 100 practice points.', stats => stats.points >= 100],
+  ['On a Roll', 'Save five sessions.', stats => stats.sessions >= 5],
+  ['Skill Explorer', 'Complete four different lessons.', stats => stats.lessons >= 4],
+  ['Soccer Scholar', 'Get all four Soccer IQ answers right.', stats => stats.perfectQuiz],
+  ['Training Regular', 'Save ten sessions.', stats => stats.sessions >= 10]
+];
+
+function render() {
+  const lessonCount = Object.keys(progress.byLesson || {}).length;
+  const student = studentRoster.find(item => item.id === studentId);
+  by('activeStudent').textContent = student?.name || 'Guest';
+  by('points').textContent = by('profilePoints').textContent = progress.points;
+  by('sessions').textContent = by('profileSessions').textContent = progress.sessions;
+  by('profileLessons').textContent = lessonCount;
+  if (!by('studentProfile').open) return;
+
+  const stats = { ...progress, lessons: lessonCount };
+  const awardList = by('profileAwards');
+  awardList.textContent = '';
+  for (const [name, condition, earned] of awards) {
+    const item = document.createElement('li');
+    const unlocked = earned(stats);
+    item.className = unlocked ? 'award-earned' : '';
+    const title = document.createElement('strong');
+    title.textContent = name;
+    const detail = document.createElement('span');
+    detail.textContent = unlocked ? 'Earned' : condition;
+    item.appendChild(title);
+    item.appendChild(detail);
+    awardList.appendChild(item);
+  }
+}
+
+function recordSession(lesson, pointsEarned) {
+  progress.points += pointsEarned;
+  progress.sessions++;
+  progress.byLesson ||= {};
+  progress.byLesson[lesson] = (progress.byLesson[lesson] || 0) + 1;
+  if (lesson === 'iq' && correct === 4) progress.perfectQuiz = true;
+  try { localStorage.setItem(progressKey(), JSON.stringify(progress)); }
+  catch { by('studentStatus').textContent = 'Browser storage is unavailable. Progress may reset on reload.'; }
+  render();
+}
+
+function renderStudentSelect() {
+  const select = by('studentSelect');
+  select.textContent = '';
+  for (const student of [{id: '', name: 'Guest'}, ...studentRoster]) {
+    const option = document.createElement('option');
+    option.value = student.id;
+    option.textContent = student.name;
+    select.appendChild(option);
+  }
+  select.value = studentId;
+}
+
+function selectStudent(id) {
+  if (id !== studentId) {
+    studentId = id;
+    progress = readProgress();
+    touches = 0;
+    by('tapCount').textContent = '0';
+    answered = correct = 0;
+    quizSaved = false;
+    by('iqStatus').textContent = 'Answer the four questions.';
+    for (const group of by('quiz').querySelectorAll('.question')) {
+      delete group.dataset.done;
+      for (const button of group.querySelectorAll('button')) {
+        button.disabled = false;
+        button.style.background = '';
+      }
+    }
+    try { localStorage.setItem(selectedStudentKey, JSON.stringify(id)); }
+    catch { /* The selection is still usable for this page visit. */ }
+  }
+  renderStudentSelect();
+  render();
+}
+
+by('studentProfile').addEventListener('toggle', () => {
+  if (by('studentProfile').open) {
+    renderStudentSelect();
+    render();
+  }
+});
+by('studentSelect').addEventListener('change', () => {
+  selectStudent(by('studentSelect').value);
+  by('studentStatus').textContent = 'Switched to ' + by('activeStudent').textContent + '.';
+});
+by('studentForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const input = by('studentNickname');
+  const name = input.value.trim();
+  if (!name) return;
+  if (name.toLowerCase() === 'guest' ||
+      studentRoster.some(student => student.name.toLowerCase() === name.toLowerCase())) {
+    by('studentStatus').textContent = 'That nickname is already in use. Select it above or choose another.';
+    return;
+  }
+  const id = globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
+  const nextRoster = [...studentRoster, { id, name }];
+  try { localStorage.setItem(studentRosterKey, JSON.stringify(nextRoster)); }
+  catch {
+    by('studentStatus').textContent = 'This browser could not save the student profile.';
+    return;
+  }
+  studentRoster = nextRoster;
+  selectStudent(id);
+  input.value = '';
+  by('studentStatus').textContent = 'Profile created for ' + name + '.';
+});
+
+function resetTimer(){clearTimeout(countdown);countdown=null;coachReset();clearInterval(ticker);ticker=null;seconds=60;started=false;paused=false}function coachReset(){coachingRound++;by("coachingCue").hidden=true;by("framingStatus").hidden=true}window.practiceCoaching=function(){return {round:active&&started&&!paused?coachingRound:null,exercise:active,light:light,speak:say}};window.practiceSetup=function(){return {enabled:Boolean(active&&!started&&countdown===null),speak:say}};function clock(){if(active)by(active+'Clock').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');syncCameraDrill()}
 function syncCameraDrill(){
   by('cameraDrill').hidden=!active;
   if(!active)return;
@@ -1608,7 +1785,7 @@ function change(){resetTimer();active=null;window.cameraOff();var id=location.ha
 };function beginDrill(id){
   if(!started)window.beginPracticeRecap(id);
   started=true;
-paused=false;status('Training in progress');if(id==='traffic'){light=0;setLight();say('Green light. Take small touches.')}else say({taps:'Start toe taps. Alternate your feet.',cones:'Start dribbling around the markers.',rolls:'Start sole rolls. Roll gently across your body.',inside:'Start inside touches. Keep the ball between your feet.',pullback:'Start pullback turns. Pull back, turn, and take a small touch.',stop:'Start dribbling. Stop the ball before the line.',gate:'Start gate passing. Aim between the markers.',receive:'Start first touch practice. Cushion the return.'}[id]);clearInterval(ticker);ticker=setInterval(function(){if(paused)return;seconds=Math.max(0,seconds-1);clock();if(active==='traffic'&&seconds>0&&seconds%8===0)window.cue();if(seconds===0)window.finish()},1000)}window.pause=function(){if(countdown!==null){resetTimer();status('Countdown canceled. Press Start when ready.');say('Countdown canceled.');return}if(!started){status('Press Start first.');return}paused=!paused;coachReset();status(paused?'Paused':'Training in progress');say(paused?'Paused':'Keep going')};window.cue=function(){if(active!=='traffic')return;light=(light+1)%3;setLight();say(['Green light. Take small touches.','Yellow light. Walk with the ball.','Red light. Stop the ball with your sole.'][light])};window.tap=function(){touches++;by('tapCount').textContent=touches;syncCameraDrill()};window.finish=function(){if(countdown!==null){resetTimer();status('Countdown canceled. Press Start when ready.');say('Countdown canceled.');return}if(!active||!started){status('Press Start first.');return}var id=active;var recap=window.finishPracticeRecap(id);resetTimer();var earned=20+(id==='taps'?Math.min(touches,40):0);progress.points+=earned;progress.sessions++;save();status('Saved! +'+earned+' practice points.'+(recap?' '+recap:''));say(recap||'Great work. Session complete.')};window.answer=function(button,isCorrect){var group=button.parentElement;if(group.dataset.done)return;group.dataset.done='yes';answered++;if(isCorrect)correct++;button.style.background=isCorrect?'#7fe3a0':'#ef9b91';Array.from(group.querySelectorAll('button')).forEach(function(b){b.disabled=true});
+paused=false;status('Training in progress');if(id==='traffic'){light=0;setLight();say('Green light. Take small touches.')}else say({taps:'Start toe taps. Alternate your feet.',cones:'Start dribbling around the markers.',rolls:'Start sole rolls. Roll gently across your body.',inside:'Start inside touches. Keep the ball between your feet.',pullback:'Start pullback turns. Pull back, turn, and take a small touch.',stop:'Start dribbling. Stop the ball before the line.',gate:'Start gate passing. Aim between the markers.',receive:'Start first touch practice. Cushion the return.'}[id]);clearInterval(ticker);ticker=setInterval(function(){if(paused)return;seconds=Math.max(0,seconds-1);clock();if(active==='traffic'&&seconds>0&&seconds%8===0)window.cue();if(seconds===0)window.finish()},1000)}window.pause=function(){if(countdown!==null){resetTimer();status('Countdown canceled. Press Start when ready.');say('Countdown canceled.');return}if(!started){status('Press Start first.');return}paused=!paused;coachReset();status(paused?'Paused':'Training in progress');say(paused?'Paused':'Keep going')};window.cue=function(){if(active!=='traffic')return;light=(light+1)%3;setLight();say(['Green light. Take small touches.','Yellow light. Walk with the ball.','Red light. Stop the ball with your sole.'][light])};window.tap=function(){touches++;by('tapCount').textContent=touches;syncCameraDrill()};window.finish=function(){if(countdown!==null){resetTimer();status('Countdown canceled. Press Start when ready.');say('Countdown canceled.');return}if(!active||!started){status('Press Start first.');return}var id=active;var recap=window.finishPracticeRecap(id);resetTimer();var earned=20+(id==='taps'?Math.min(touches,40):0);recordSession(id,earned);status('Saved! +'+earned+' practice points.'+(recap?' '+recap:''));say(recap||'Great work. Session complete.')};window.answer=function(button,isCorrect){var group=button.parentElement;if(group.dataset.done)return;group.dataset.done='yes';answered++;if(isCorrect)correct++;button.style.background=isCorrect?'#7fe3a0':'#ef9b91';Array.from(group.querySelectorAll('button')).forEach(function(b){b.disabled=true});
   var explanations = [
     'On red, stop the ball with the sole of your foot.',
     'Small touches keep the ball close so you can change direction.',
@@ -1619,5 +1796,5 @@ paused=false;status('Training in progress');if(id==='traffic'){light=0;setLight(
   var explanation = explanations[index];
   by('iqStatus').textContent = correct+' correct out of '+answered+(explanation?' · '+explanation:'');
   if(explanation&&window.practiceCameraActive())say((isCorrect?'Correct. ':'Try this. ')+explanation)
-};window.finishQuiz=function(){if(answered<4){by('iqStatus').textContent='Answer all four questions first.';return}progress.points+=correct*15;progress.sessions++;save();by('iqStatus').textContent='Saved! '+correct+' / 4 correct. +'+(correct*15)+' points.';say('Quiz complete. Great work.')};window.addEventListener('hashchange',change);window.addEventListener('pagehide',window.cameraOff);render();change()})();
+};window.finishQuiz=function(){if(answered<4){by('iqStatus').textContent='Answer all four questions first.';return}if(quizSaved)return;quizSaved=true;recordSession('iq',correct*15);by('iqStatus').textContent='Saved! '+correct+' / 4 correct. +'+(correct*15)+' points.';say('Quiz complete. Great work.')};window.addEventListener('hashchange',change);window.addEventListener('pagehide',window.cameraOff);render();change()})();
 </script></body></html>
