@@ -350,6 +350,18 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
 .student-feedback { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0; }
 .student-feedback li { padding: 10px; border: 1px solid #548565; border-radius: 8px; background: #111e19; }
 .student-feedback p { margin: 5px 0 9px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.profile-appearance { display:flex; flex-wrap:wrap; gap:8px 14px; margin:8px 0; padding:8px 12px; border:1px solid #6c7c76; border-radius:8px; }
+.profile-appearance[hidden] { display:none; }
+.profile-appearance select { min-height:38px; margin-left:4px; font:inherit; }
+.student-profile { --profile-accent:#9af0bc; --profile-surface:#142b22; color:#fbf7ff; background:var(--profile-surface); border-color:var(--profile-accent); }
+.student-profile[data-color="violet"] { --profile-accent:#e0bdff; --profile-surface:#291a40; }
+.student-profile[data-color="gold"] { --profile-accent:#ffe195; --profile-surface:#382b18; }
+.student-profile[data-vibe="stadium"] { background-image:repeating-linear-gradient(90deg,transparent 0 32px,#ffffff0d 32px 64px); }
+.student-profile[data-vibe="arcade"] { background-image:radial-gradient(#ffffff30 1px,transparent 1px); background-size:10px 10px; }
+.student-profile[data-font="rounded"] { font-family:ui-rounded,"Trebuchet MS",sans-serif; }
+.student-profile[data-font="mono"] { font-family:ui-monospace,monospace; }
+.student-profile #activeStudent,.student-profile .profile-stats dd { color:var(--profile-accent); }
 </style></head><body><div class="wrap"><header class="site-header">
   <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">DD</span><span>DD On The Goal</span></a>
   <button type="button" class="secondary home-coach" onclick="openCoachReview()">Coach Review</button>
@@ -373,6 +385,12 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
       </form>
     </div>
     <p id="studentStatus" class="notice small" role="status"></p>
+    <fieldset id="studentAppearance" class="profile-appearance" hidden>
+      <legend>Customize your profile</legend>
+      <label>Color <select id="studentColor"><option value="mint">Mint</option><option value="violet">Violet</option><option value="gold">Gold</option></select></label>
+      <label>Style <select id="studentVibe"><option value="classic">Classic</option><option value="stadium">Stadium</option><option value="arcade">Arcade</option></select></label>
+      <label>Font <select id="studentFont"><option value="system">Clean</option><option value="rounded">Rounded</option><option value="mono">Scoreboard</option></select></label>
+    </fieldset>
     <dl class="profile-stats">
       <div><dt>Practice points</dt><dd id="profilePoints">0</dd></div>
       <div><dt>Sessions saved</dt><dd id="profileSessions">0</dd></div>
@@ -383,7 +401,7 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
     <h2>Coach Feedback</h2>
     <p id="studentFeedbackStatus" class="small muted"></p>
     <ul id="studentFeedback" class="student-feedback"></ul>
-    <p class="small muted">Profiles and awards stay in this browser. Use nicknames on a shared device.</p>
+    <p class="small muted">Profiles and awards stay in this browser. Use nicknames on a shared device. <a href="./private-accounts/accounts.html">Private Accounts</a></p>
   </div>
 </details>
 <div class="grid lesson-grid">
@@ -1702,10 +1720,44 @@ const awards = [
   ['Soccer Scholar', 'Get all four Soccer IQ answers right.', stats => stats.perfectQuiz],
   ['Training Regular', 'Save ten sessions.', stats => stats.sessions >= 10]
 ];
+const appearanceFields = [
+  ['studentColor','color',['mint','violet','gold']],
+  ['studentVibe','vibe',['classic','stadium','arcade']],
+  ['studentFont','font',['system','rounded','mono']]
+];
+
+function renderStudentAppearance(student) {
+  by('studentAppearance').hidden = !student;
+  for (const [id,key,choices] of appearanceFields) {
+    const value = student?.appearance?.[key];
+    const choice = choices.includes(value) ? value : choices[0];
+    by(id).value = choice;
+    by('studentProfile').setAttribute('data-' + key, choice);
+  }
+}
+
+for (const [id,key,choices] of appearanceFields) {
+  by(id).addEventListener('change', () => {
+    const student = window.activeStudentProfile();
+    const value = by(id).value;
+    if (!student || !choices.includes(value)) return;
+    const next = studentRoster.map(item => item.id === student.id
+      ? { ...item, appearance: { ...item.appearance, [key]: value } } : item);
+    try {
+      localStorage.setItem(studentRosterKey, JSON.stringify(next));
+      studentRoster = next;
+      by('studentStatus').textContent = 'Profile look saved.';
+    } catch {
+      by('studentStatus').textContent = 'This browser could not save your profile look.';
+    }
+    renderStudentAppearance(window.activeStudentProfile());
+  });
+}
 
 function render() {
   const lessonCount = Object.keys(progress.byLesson || {}).length;
   const student = studentRoster.find(item => item.id === studentId);
+  renderStudentAppearance(student);
   by('activeStudent').textContent = student?.name || 'Guest';
   by('points').textContent = by('profilePoints').textContent = progress.points;
   by('sessions').textContent = by('profileSessions').textContent = progress.sessions;
