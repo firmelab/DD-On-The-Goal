@@ -362,6 +362,45 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
 .student-profile[data-font="rounded"] { font-family:ui-rounded,"Trebuchet MS",sans-serif; }
 .student-profile[data-font="mono"] { font-family:ui-monospace,monospace; }
 .student-profile #activeStudent,.student-profile .profile-stats dd { color:var(--profile-accent); }
+:is(.student-profile,#playerView) {
+  --comic-ink:#211337; --comic-paper:#effff0; --comic-pop:#80ed9e; --comic-second:#fff093;
+  color:var(--comic-ink); background:var(--comic-paper);
+  border:3px solid var(--comic-ink); box-shadow:4px 4px 0 var(--comic-ink);
+}
+:is(.student-profile,#playerView)[data-color="violet"] { --comic-paper:#f2e5ff; --comic-pop:#cda9ff; --comic-second:#ffef99; }
+:is(.student-profile,#playerView)[data-color="gold"] { --comic-paper:#fff4cd; --comic-pop:#ffd563; --comic-second:#aeeaff; }
+:is(.student-profile,#playerView)[data-color="blue"] { --comic-paper:#e6f5ff; --comic-pop:#8fdbff; --comic-second:#ffe28a; }
+:is(.student-profile,#playerView)[data-color="pink"] { --comic-paper:#ffe9f3; --comic-pop:#ffa7d2; --comic-second:#b7f8cd; }
+:is(.student-profile,#playerView)[data-vibe="classic"] { background-image:linear-gradient(155deg,var(--comic-pop),transparent 35%); }
+:is(.student-profile,#playerView)[data-vibe="stadium"] { background-image:repeating-linear-gradient(143deg,transparent 0 19px,#21133712 19px 23px); }
+:is(.student-profile,#playerView)[data-vibe="arcade"] { background-image:radial-gradient(#21133730 1.5px,transparent 1.5px); background-size:12px 12px; }
+:is(.student-profile,#playerView)[data-vibe="burst"] {
+  background-image:repeating-conic-gradient(from 15deg at 89% 12%,transparent 0 15deg,#21133714 15deg 28deg);
+}
+.student-profile summary { background:var(--comic-pop); border-radius:5px 11px 5px 5px; }
+.student-profile[open] summary { border-bottom:2px solid var(--comic-ink); border-radius:5px 11px 0 0; margin-bottom:9px; }
+.student-profile #activeStudent {
+  display:inline-block; margin-left:6px; padding:2px 8px; color:var(--comic-ink);
+  background:#fff; border:2px solid var(--comic-ink); border-radius:8px 8px 8px 2px;
+}
+.student-profile .profile-stats div, #playerView > #stats, #playerView > #awards {
+  background:#fff; color:var(--comic-ink); padding:7px 10px;
+  border:2px solid var(--comic-ink); border-radius:7px; box-shadow:2px 2px 0 var(--comic-ink);
+}
+.student-profile .profile-stats dt,.student-profile .profile-stats dd,.student-profile .muted,.student-profile .notice { color:var(--comic-ink); }
+.student-profile .profile-awards li,.student-profile .student-feedback li,#playerView #clips > section {
+  background:#fff; color:var(--comic-ink); border:2px solid var(--comic-ink); border-radius:8px;
+}
+.student-profile .profile-awards li.award-earned { background:var(--comic-second); box-shadow:2px 2px 0 var(--comic-ink); }
+.student-profile .profile-awards span { color:var(--comic-ink); }
+:is(.student-profile,#playerView) :is(.profile-appearance,#playerLook) { background:#ffffffeb; border:2px solid var(--comic-ink); }
+:is(.student-profile,#playerView) :is(input:not([type="checkbox"]),select,textarea) {
+  color:var(--comic-ink); background:#fff; border:2px solid var(--comic-ink); color-scheme:light;
+}
+:is(.student-profile,#playerView) button {
+  color:var(--comic-ink); background:var(--comic-pop); border:2px solid var(--comic-ink);
+  box-shadow:2px 2px 0 var(--comic-ink); font-weight:800;
+}
 </style></head><body><div class="wrap"><header class="site-header">
   <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">DD</span><span>DD On The Goal</span></a>
   <button type="button" class="secondary home-coach" onclick="openCoachReview()">Coach Review</button>
@@ -387,9 +426,9 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
     <p id="studentStatus" class="notice small" role="status"></p>
     <fieldset id="studentAppearance" class="profile-appearance" hidden>
       <legend>Customize your profile</legend>
-      <label>Color <select id="studentColor"><option value="mint">Mint</option><option value="violet">Violet</option><option value="gold">Gold</option></select></label>
-      <label>Style <select id="studentVibe"><option value="classic">Classic</option><option value="stadium">Stadium</option><option value="arcade">Arcade</option></select></label>
-      <label>Font <select id="studentFont"><option value="system">Clean</option><option value="rounded">Rounded</option><option value="mono">Scoreboard</option></select></label>
+      <label>Color <select id="studentColor"><option value="mint">Super Green</option><option value="violet">Power Purple</option><option value="gold">Lightning Yellow</option><option value="blue">Rocket Blue</option><option value="pink">Pop Pink</option></select></label>
+      <label>Style <select id="studentVibe"><option value="classic">Comic Cover</option><option value="stadium">Speed Lines</option><option value="arcade">Pop Dots</option><option value="burst">Star Burst</option></select></label>
+      <label>Font <select id="studentFont"><option value="system">Bold &amp; Clear</option><option value="rounded">Bubble Letters</option><option value="mono">Scoreboard</option></select></label>
     </fieldset>
     <dl class="profile-stats">
       <div><dt>Practice points</dt><dd id="profilePoints">0</dd></div>
@@ -1721,8 +1760,8 @@ const awards = [
   ['Training Regular', 'Save ten sessions.', stats => stats.sessions >= 10]
 ];
 const appearanceFields = [
-  ['studentColor','color',['mint','violet','gold']],
-  ['studentVibe','vibe',['classic','stadium','arcade']],
+  ['studentColor','color',['mint','violet','gold','blue','pink']],
+  ['studentVibe','vibe',['classic','stadium','arcade','burst']],
   ['studentFont','font',['system','rounded','mono']]
 ];
 
