@@ -362,40 +362,187 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
 .student-profile[data-font="rounded"] { font-family:ui-rounded,"Trebuchet MS",sans-serif; }
 .student-profile[data-font="mono"] { font-family:ui-monospace,monospace; }
 .student-profile #activeStudent,.student-profile .profile-stats dd { color:var(--profile-accent); }
+
+/* Comic-book styling for the training screens. The camera and replay stay dark. */
+:root {
+  --training-ink:#241437;
+  --training-paper:#fff8e8;
+  --training-lime:#aff2b1;
+  --training-purple:#d9b2ff;
+  --training-blue:#a4e6ff;
+  --training-yellow:#ffdf76;
+  --training-pink:#ffb6dc;
+  background:#f5e8ff;
+  color:var(--training-ink);
+}
+body::before {
+  background:radial-gradient(#46216e 1.5px,transparent 1.5px) 0 0 / 15px 15px;
+  opacity:.22;
+  -webkit-mask-image:linear-gradient(145deg,#000,transparent 86%);
+  mask-image:linear-gradient(145deg,#000,transparent 86%);
+}
+body::after { background:linear-gradient(135deg,#cfa7f791,transparent 57%),radial-gradient(ellipse at 85% 85%,#a4e6ff95,transparent 68%); }
+.wrap { padding-bottom:24px; }
+.site-header { border-image:none; border-bottom:3px solid var(--training-ink); }
+.site-header .brand { color:var(--training-ink); }
+.site-header .brand-mark {
+  background:var(--training-lime); color:var(--training-ink);
+  border:2px solid var(--training-ink); box-shadow:2px 2px 0 var(--training-ink);
+  transform:rotate(-5deg);
+}
+.training-overview {
+  background:linear-gradient(115deg,var(--training-purple),#f6e7ff 72%);
+  border:3px solid var(--training-ink); box-shadow:4px 4px 0 var(--training-ink);
+}
+.training-progress div { border-color:var(--training-ink); }
+.training-progress dt,.training-progress dd { color:var(--training-ink); }
+.lesson-grid { gap:12px; }
+#home .lesson-card {
+  --lesson-color:var(--training-lime);
+  background:linear-gradient(155deg,var(--lesson-color),#fff8f1 88%);
+  color:var(--training-ink); border:2px solid var(--training-ink);
+  box-shadow:3px 3px 0 var(--training-ink);
+}
+#home .lesson-card:nth-child(5n+2) { --lesson-color:var(--training-purple); }
+#home .lesson-card:nth-child(5n+3) { --lesson-color:var(--training-blue); }
+#home .lesson-card:nth-child(5n+4) { --lesson-color:var(--training-yellow); }
+#home .lesson-card:nth-child(5n+5) { --lesson-color:var(--training-pink); }
+.lesson-card h2 { font-weight:850; }
+.lesson-card p,.lesson-chevron,#home > p,.wrap > footer { color:#372648; }
+.lesson-card:focus-visible,.brand:focus-visible,.btn:focus-visible,button:focus-visible { outline-color:#55348c; }
+#home .lesson-card:hover { transform:translate(-1px,-1px); box-shadow:4px 4px 0 var(--training-ink); }
+
+.screen > .panel, section[aria-labelledby="cameraHeading"]:not(.camera-expanded) {
+  color:var(--training-ink); background:var(--training-paper);
+  border:3px solid var(--training-ink); box-shadow:4px 4px 0 var(--training-ink);
+}
+.screen > .panel::before, section[aria-labelledby="cameraHeading"]:not(.camera-expanded)::before {
+  height:5px; background:repeating-linear-gradient(90deg,#7546c2 0 8px,transparent 8px 12px);
+}
+.screen > .panel h2,#cameraHeading { font-weight:850; }
+.screen .big {
+  color:var(--training-ink); background:var(--training-yellow); text-shadow:none;
+  border:2px solid var(--training-ink); box-shadow:2px 2px 0 var(--training-ink);
+}
+.screen .lesson-readout .cue { padding:4px 9px; color:var(--training-ink); background:var(--training-lime); border:2px solid var(--training-ink); border-radius:8px; }
+.screen .notice,section[aria-labelledby="cameraHeading"]:not(.camera-expanded) :is(.notice,.muted,#cameraStatus,.replay-preference) {
+  color:#372648;
+}
+.wrap :is(.btn, button):not(.camera-expanded *) {
+  background:var(--training-yellow); color:var(--training-ink);
+  border:2px solid var(--training-ink); box-shadow:2px 2px 0 var(--training-ink);
+}
+.wrap :is(.btn.secondary,button.secondary):not(.camera-expanded *) { background:#e9d3ff; color:var(--training-ink); }
+.wrap #cameraEnable { background:var(--training-lime); color:var(--training-ink); }
+.wrap :is(.student-profile button,.student-profile button.secondary) { background:var(--comic-pop); }
+section[aria-labelledby="cameraHeading"]:not(.camera-expanded) { background:#eaffee; }
+section[aria-labelledby="cameraHeading"]:not(.camera-expanded) .move-guide {
+  background:#f2e7ff; border:2px solid var(--training-ink); box-shadow:2px 2px 0 var(--training-ink);
+}
+section[aria-labelledby="cameraHeading"]:not(.camera-expanded) .move-guide summary,
+section[aria-labelledby="cameraHeading"]:not(.camera-expanded) .coach-library summary { color:var(--training-ink); }
+section[aria-labelledby="cameraHeading"]:not(.camera-expanded) .coach-library { background:#fff9ec; border:2px solid var(--training-ink); }
+section[aria-labelledby="cameraHeading"]:not(.camera-expanded) :is(.coach-library,#replaySave,#replayReview) :is(input:not([type="range"]),select,textarea) {
+  background:#fff; color:var(--training-ink); color-scheme:light; border:2px solid var(--training-ink);
+}
+section.camera-expanded { color:#fbf7ff; }
+.camera-expanded :is(button,.btn):focus-visible { outline-color:#fff; }
+:root { color-scheme:light; }
+.camera-expanded { color-scheme:dark; }
+
+/* Original academy palette with the comic-book card shapes and outlines. */
+:root {
+  --training-ink:#09070d;
+  --training-paper:#21132f;
+  --training-lime:#9af0bc;
+  --training-purple:#c490ff;
+  color-scheme:dark;
+  background:#09070d;
+  color:#fbf7ff;
+}
+body::before {
+  background:conic-gradient(#e9e6ef 0 25%,#08060c 0 50%,#e9e6ef 0 75%,#08060c 0) 0 0 / 64px 64px;
+  opacity:.22;
+  -webkit-mask-image:linear-gradient(145deg,#000,transparent 76%);
+  mask-image:linear-gradient(145deg,#000,transparent 76%);
+}
+body::after { background:radial-gradient(ellipse at 82% 5%,#6d24a875,transparent 55%),linear-gradient(180deg,transparent 35%,#09070d); }
+.site-header { border-bottom-color:#9265bd; }
+.site-header .brand { color:#fbf7ff; }
+.site-header .brand-mark { background:#193c2d; color:#9af0bc; border-color:#73c296; }
+.training-overview { background:linear-gradient(110deg,#301647,#16101e 65%,#142d23); border-color:#996ac7; }
+.training-progress div { border-color:#548565; }
+.training-progress dt,.lesson-card p,#home > p,.wrap > footer { color:#d5c5e5; }
+.training-progress dd,.lesson-chevron { color:#9af0bc; }
+#home .lesson-card {
+  --lesson-color:#24513b;
+  background:linear-gradient(130deg,var(--lesson-color),#171024);
+  color:#fbf7ff; border-color:#548565;
+}
+#home .lesson-card:nth-child(2n) { --lesson-color:#32194b; border-color:#8053a9; }
+.lesson-card:focus-visible,.brand:focus-visible,.btn:focus-visible,button:focus-visible { outline-color:#fff; }
+.screen > .panel { color:#fbf7ff; background:linear-gradient(135deg,#2e1246,#140c20 75%); border-color:#8053a9; }
+.screen .big { color:#e5c6ff; background:#11091c; border-color:#a76dea; }
+.screen .lesson-readout .cue { color:#d0f7da; background:#193c2d; border-color:#548565; }
+.screen .notice { color:#f0d7ff; }
+.wrap :is(.btn,button):not(.camera-expanded *) { background:#d5a5ff; color:#1d092d; border-color:#e7ccff; }
+.wrap :is(.btn.secondary,button.secondary):not(.camera-expanded *) { background:#251235; color:#fbf7ff; border-color:#9865c8; }
+.wrap #cameraEnable { background:#9af0bc; color:#112b1e; border-color:#d1ffdf; }
+.wrap :is(.student-profile button,.student-profile button.secondary) {
+  background:var(--comic-pop); color:var(--comic-ink); border-color:var(--comic-ink);
+}
+section[aria-labelledby="cameraHeading"]:not(.camera-expanded) {
+  color:#fbf7ff; background:linear-gradient(135deg,#193c2d,#12261e 45%,#20112f); border-color:#548565;
+}
+section[aria-labelledby="cameraHeading"]:not(.camera-expanded) :is(.notice,.muted,#cameraStatus,.replay-preference) { color:#d0f7da; }
+section[aria-labelledby="cameraHeading"]:not(.camera-expanded) .move-guide,
+section[aria-labelledby="cameraHeading"]:not(.camera-expanded) .coach-library { background:#0e1f18; border-color:#548565; }
+section[aria-labelledby="cameraHeading"]:not(.camera-expanded) .move-guide summary,
+section[aria-labelledby="cameraHeading"]:not(.camera-expanded) .coach-library summary { color:#c4f9d4; }
+section[aria-labelledby="cameraHeading"]:not(.camera-expanded) :is(.coach-library,#replaySave,#replayReview) :is(input:not([type="range"]),select,textarea) {
+  background:#100b17; color:#fbf7ff; color-scheme:dark; border-color:#8053a9;
+}
 :is(.student-profile,#playerView) {
-  --comic-ink:#211337; --comic-paper:#effff0; --comic-pop:#80ed9e; --comic-second:#fff093;
-  color:var(--comic-ink); background:var(--comic-paper);
-  border:3px solid var(--comic-ink); box-shadow:4px 4px 0 var(--comic-ink);
+  --comic-ink:#09070d; --comic-paper:#152b22; --comic-pop:#9af0bc; --comic-second:#35204d;
+  --profile-text:#fbf7ff; --profile-edge:#72aa89; --profile-card:#101a18;
+  color:var(--profile-text); background:var(--comic-paper);
+  border:2px solid var(--profile-edge); box-shadow:4px 4px 0 var(--comic-ink);
 }
-:is(.student-profile,#playerView)[data-color="violet"] { --comic-paper:#f2e5ff; --comic-pop:#cda9ff; --comic-second:#ffef99; }
-:is(.student-profile,#playerView)[data-color="gold"] { --comic-paper:#fff4cd; --comic-pop:#ffd563; --comic-second:#aeeaff; }
-:is(.student-profile,#playerView)[data-color="blue"] { --comic-paper:#e6f5ff; --comic-pop:#8fdbff; --comic-second:#ffe28a; }
-:is(.student-profile,#playerView)[data-color="pink"] { --comic-paper:#ffe9f3; --comic-pop:#ffa7d2; --comic-second:#b7f8cd; }
-:is(.student-profile,#playerView)[data-vibe="classic"] { background-image:linear-gradient(155deg,var(--comic-pop),transparent 35%); }
-:is(.student-profile,#playerView)[data-vibe="stadium"] { background-image:repeating-linear-gradient(143deg,transparent 0 19px,#21133712 19px 23px); }
-:is(.student-profile,#playerView)[data-vibe="arcade"] { background-image:radial-gradient(#21133730 1.5px,transparent 1.5px); background-size:12px 12px; }
+:is(.student-profile,#playerView)[data-color="violet"] { --comic-paper:#27183b; --comic-pop:#dabaff; --profile-edge:#a77bce; --comic-second:#1f4633; --profile-card:#1b132a; }
+:is(.student-profile,#playerView)[data-color="gold"] { --comic-paper:#243025; --comic-pop:#c8fda9; --profile-edge:#8cc273; --comic-second:#3c2659; }
+:is(.student-profile,#playerView)[data-color="blue"] { --comic-paper:#170f2a; --comic-pop:#c2a1ff; --profile-edge:#9167c4; --comic-second:#214733; --profile-card:#110b1e; }
+:is(.student-profile,#playerView)[data-color="pink"] { --comic-paper:#1e2e2a; --comic-pop:#a8ffd9; --profile-edge:#61b997; --comic-second:#40275b; }
+:is(.student-profile,#playerView)[data-vibe="classic"] { background-image:linear-gradient(135deg,#8751cd45,transparent 42%); }
+:is(.student-profile,#playerView)[data-vibe="stadium"] { background-image:repeating-linear-gradient(90deg,transparent 0 36px,#a9ffc81c 36px 72px); }
+:is(.student-profile,#playerView)[data-vibe="arcade"] { background-image:radial-gradient(#bc92f54a 1.6px,transparent 1.6px); background-size:13px 13px; }
 :is(.student-profile,#playerView)[data-vibe="burst"] {
-  background-image:repeating-conic-gradient(from 15deg at 89% 12%,transparent 0 15deg,#21133714 15deg 28deg);
+  background-image:radial-gradient(ellipse at 90% 0,#ae75ff69,transparent 60%),repeating-conic-gradient(from 12deg at 90% 0,transparent 0 15deg,#afffc520 15deg 28deg);
 }
-.student-profile summary { background:var(--comic-pop); border-radius:5px 11px 5px 5px; }
-.student-profile[open] summary { border-bottom:2px solid var(--comic-ink); border-radius:5px 11px 0 0; margin-bottom:9px; }
+.student-profile summary {
+  color:var(--comic-pop); background:linear-gradient(105deg,#172b23,#2e1b42);
+  border-radius:5px 11px 5px 5px;
+}
+.student-profile[open] summary { border-bottom:2px solid var(--profile-edge); border-radius:5px 11px 0 0; margin-bottom:9px; }
 .student-profile #activeStudent {
   display:inline-block; margin-left:6px; padding:2px 8px; color:var(--comic-ink);
-  background:#fff; border:2px solid var(--comic-ink); border-radius:8px 8px 8px 2px;
+  background:var(--comic-pop); border:2px solid var(--comic-ink); border-radius:6px 10px 6px 6px;
 }
 .student-profile .profile-stats div, #playerView > #stats, #playerView > #awards {
-  background:#fff; color:var(--comic-ink); padding:7px 10px;
-  border:2px solid var(--comic-ink); border-radius:7px; box-shadow:2px 2px 0 var(--comic-ink);
+  background:var(--profile-card); color:var(--profile-text); padding:7px 10px;
+  border:1px solid var(--profile-edge); border-left:3px solid var(--comic-pop);
+  border-radius:7px; box-shadow:2px 2px 0 var(--comic-ink);
 }
-.student-profile .profile-stats dt,.student-profile .profile-stats dd,.student-profile .muted,.student-profile .notice { color:var(--comic-ink); }
+.student-profile .profile-stats dd { color:var(--comic-pop); }
+.student-profile .profile-stats dt,.student-profile .muted,.student-profile .notice { color:#e0d5eb; }
 .student-profile .profile-awards li,.student-profile .student-feedback li,#playerView #clips > section {
-  background:#fff; color:var(--comic-ink); border:2px solid var(--comic-ink); border-radius:8px;
+  background:var(--profile-card); color:var(--profile-text); border:1px solid var(--profile-edge); border-radius:8px;
 }
-.student-profile .profile-awards li.award-earned { background:var(--comic-second); box-shadow:2px 2px 0 var(--comic-ink); }
-.student-profile .profile-awards span { color:var(--comic-ink); }
-:is(.student-profile,#playerView) :is(.profile-appearance,#playerLook) { background:#ffffffeb; border:2px solid var(--comic-ink); }
+.student-profile .profile-awards li.award-earned { background:var(--comic-second); border-left:3px solid var(--comic-pop); box-shadow:2px 2px 0 var(--comic-ink); }
+.student-profile .profile-awards li.award-earned span { color:var(--comic-pop); }
+.student-profile .profile-awards span { color:#e0d5eb; }
+:is(.student-profile,#playerView) :is(.profile-appearance,#playerLook) { background:#110c1bd9; border:1px solid var(--profile-edge); }
 :is(.student-profile,#playerView) :is(input:not([type="checkbox"]),select,textarea) {
-  color:var(--comic-ink); background:#fff; border:2px solid var(--comic-ink); color-scheme:light;
+  color:var(--profile-text); background:#110c1b; border:1px solid var(--profile-edge); color-scheme:dark;
 }
 :is(.student-profile,#playerView) button {
   color:var(--comic-ink); background:var(--comic-pop); border:2px solid var(--comic-ink);
@@ -426,9 +573,9 @@ section.camera-expanded { padding: max(12px, env(safe-area-inset-top)) max(12px,
     <p id="studentStatus" class="notice small" role="status"></p>
     <fieldset id="studentAppearance" class="profile-appearance" hidden>
       <legend>Customize your profile</legend>
-      <label>Color <select id="studentColor"><option value="mint">Super Green</option><option value="violet">Power Purple</option><option value="gold">Lightning Yellow</option><option value="blue">Rocket Blue</option><option value="pink">Pop Pink</option></select></label>
-      <label>Style <select id="studentVibe"><option value="classic">Comic Cover</option><option value="stadium">Speed Lines</option><option value="arcade">Pop Dots</option><option value="burst">Star Burst</option></select></label>
-      <label>Font <select id="studentFont"><option value="system">Bold &amp; Clear</option><option value="rounded">Bubble Letters</option><option value="mono">Scoreboard</option></select></label>
+      <label>Color <select id="studentColor"><option value="mint">Home Kit</option><option value="violet">Away Kit</option><option value="gold">Captain Kit</option><option value="blue">Night Match</option><option value="pink">Keeper Kit</option></select></label>
+      <label>Style <select id="studentVibe"><option value="classic">Club Badge</option><option value="stadium">Pitch Stripes</option><option value="arcade">Match Ball</option><option value="burst">Floodlights</option></select></label>
+      <label>Font <select id="studentFont"><option value="system">Team Jersey</option><option value="rounded">Club Crest</option><option value="mono">Scoreboard</option></select></label>
     </fieldset>
     <dl class="profile-stats">
       <div><dt>Practice points</dt><dd id="profilePoints">0</dd></div>
